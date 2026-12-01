@@ -15,4 +15,7 @@
 
     <!-- Default paddings for content around the corners. -->
     <dimen name="rounded_corner_content_padding">54.0px</dimen>
+
+    <!-- Disable animated wallpaper zoom during shade pull-down to reduce GPU load on Home -->
+    <item name="config_wallpaperMaxScale" format="float" type="dimen">1.0</item>
 </resources>
