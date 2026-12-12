@@ -242,5 +242,3 @@ DEVICE_MANIFEST_FILE += \
     hardware/dolby/vendor.dolby.media.c2.xml
 endif
 
-# Optional MIUI Camera (BluedMC-Amethyst device/vendor trees)
--include device/xiaomi/amethyst-miuicamera/BoardConfig.mk

@@ -472,8 +472,6 @@ endif
 # Optional Dolby Atmos (Daxandere/android_hardware_dolby, forked from crdroidandroid / Lunaris AOSP)
 $(call inherit-product-if-exists, hardware/dolby/dolby.mk)
 
-# Optional MIUI Camera (BluedMC-Amethyst device/vendor trees)
-$(call inherit-product-if-exists, device/xiaomi/amethyst-miuicamera/device.mk)
 
 # Optional ViPER4AndroidFX
 $(call inherit-product-if-exists, packages/apps/ViPER4AndroidFX/config.mk)
