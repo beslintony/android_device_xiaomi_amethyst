@@ -340,7 +340,7 @@ PRODUCT_COPY_FILES += \
 
 # The device uses the prebuilt ST ESE weaver from the vendor blobs.
 # Exclude the unused source module, which collides with the odm prebuilt.
-PRODUCT_SOURCE_ROOT_DIRS += -vendor/st/opensource/keymaster/weaver/libese_weaver
+PRODUCT_SOURCE_ROOT_DIRS += -vendor/st/opensource/keymaster
 
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
