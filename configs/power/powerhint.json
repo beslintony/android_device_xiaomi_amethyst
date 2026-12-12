@@ -258,13 +258,13 @@
         },
         {
             "PowerHint": "LOW_POWER",
-            "Node": "sysKernelMsmPerformanceParametersCpuMaxFreq",
+            "Node": "msmPerfCpuMaxFreq",
             "Value": "0:1017600 1:1017600 2:1017600 3:1017600 4:1190400 5:1190400 6:1190400 7:1459200",
             "Duration": 0
         },
         {
             "PowerHint": "EXPENSIVE_RENDERING",
-            "Node": "sysDevicesSystemCpuBusDcvsDdrBoostFreq",
+            "Node": "ddrBoostFreq",
             "Value": "1555000",
             "Duration": 0
         }
