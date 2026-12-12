@@ -489,3 +489,10 @@ $(call inherit-product-if-exists, packages/apps/ViPER4AndroidFX/config.mk)
 
 # Optional MindTheGapps inline (https://gitlab.com/MindTheGapps/vendor_gapps)
 $(call inherit-product-if-exists, vendor/gapps/arm64/arm64-vendor.mk)
+
+# Pre-compile core UI apps with speed filter to eliminate post-boot JIT jank
+PRODUCT_DEXPREOPT_SPEED_APPS += \
+    Aperture \
+    Settings \
+    SystemUI \
+    TrebuchetQuickStep
