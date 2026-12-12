@@ -1,0 +1,42 @@
+/*
+ * SPDX-FileCopyrightText: 2026 AmethystOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package org.amethystos.parts
+
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import java.io.File
+
+object SystemTelemetry {
+
+    fun readSummary(context: Context): String {
+        val cpu = listOf(0, 4, 7).mapNotNull { policy ->
+            readInt("/sys/devices/system/cpu/cpufreq/policy$policy/scaling_cur_freq")
+                ?.let { "${it / 1000} MHz" }
+        }.joinToString(" / ").ifEmpty { "n/a" }
+
+        val gpu = readText("/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage")
+            ?.trim()
+            ?.ifEmpty { null }
+            ?: "n/a"
+
+        val batteryIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val tempTenths = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1) ?: -1
+        val batteryTemp = if (tempTenths > 0) String.format("%.1f°C", tempTenths / 10.0f) else "n/a"
+        val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = batteryIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        val pct = if (level >= 0 && scale > 0) "${(level * 100) / scale}%" else "n/a"
+
+        return "CPU: $cpu\nGPU load: $gpu  •  Battery: $pct ($batteryTemp)"
+    }
+
+    private fun readInt(path: String): Int? =
+        readText(path)?.trim()?.toIntOrNull()
+
+    private fun readText(path: String): String? =
+        runCatching { File(path).readText() }.getOrNull()
+}

@@ -28,6 +28,9 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
             true
         }
 
+        findPreference<Preference>("amethyst_perf_telemetry")?.summary =
+            SystemTelemetry.readSummary(requireContext())
+
         bindAction("amethyst_charging_control", Intent("org.lineageos.lineageparts.CHARGING_CONTROL_SETTINGS"))
         bindPackageLauncher("amethyst_audio_dolby", "com.dolby.daxappui")
         bindPackageLauncher("amethyst_audio_viper", "com.pittvandewitt.viperfx")

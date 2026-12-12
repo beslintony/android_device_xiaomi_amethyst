@@ -12,6 +12,7 @@
     <string name="perf_profile_battery">Battery</string>
     <string name="perf_profile_balanced">Balanced</string>
     <string name="perf_profile_performance">Performance</string>
+    <string name="perf_telemetry_title">Live system status</string>
     <string name="charging_control_title">Charging control</string>
     <string name="charging_control_summary">80% charge limit and charging schedule (Lineage Health)</string>
 
@@ -24,6 +25,7 @@
     <string name="audio_viper_summary">Open ViPER4Android advanced DSP</string>
 
     <string name="category_desk">AmethystOS Desk</string>
+    <string name="desk_tile_subtitle">Wireless Cast</string>
     <string name="desk_cast_title">Wireless display (Miracast / WFD)</string>
     <string name="desk_cast_summary">Cast to a TV or monitor with desktop windowing</string>
 

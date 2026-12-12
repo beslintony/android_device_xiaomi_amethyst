@@ -15,6 +15,11 @@
             android:summary="%s" />
 
         <Preference
+            android:key="amethyst_perf_telemetry"
+            android:title="@string/perf_telemetry_title"
+            android:selectable="false" />
+
+        <Preference
             android:key="amethyst_charging_control"
             android:title="@string/charging_control_title"
             android:summary="@string/charging_control_summary" />
