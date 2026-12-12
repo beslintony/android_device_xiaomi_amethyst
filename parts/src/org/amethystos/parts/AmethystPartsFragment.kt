@@ -20,11 +20,11 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
         setPreferencesFromResource(R.xml.amethyst_parts, rootKey)
 
         val perfPref = findPreference<ListPreference>("amethyst_perf_profile")
-        val currentProfile = SystemProperties.get(PROP_PERF_PROFILE, "balanced")
+        val currentProfile = PerformanceProfileManager.getCurrentProfile()
         perfPref?.value = currentProfile
         perfPref?.setOnPreferenceChangeListener { _, newValue ->
             val profile = newValue as String
-            SystemProperties.set(PROP_PERF_PROFILE, profile)
+            PerformanceProfileManager.applyProfile(requireContext(), profile)
             true
         }
 
