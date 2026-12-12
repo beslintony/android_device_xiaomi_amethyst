@@ -181,6 +181,11 @@ ENABLE_VENDOR_RIL_SERVICE := true
 # Security patch level
 VENDOR_SECURITY_PATCH := 2026-09-01
 
+# Calm Amethyst boot animation (must be set in BoardConfig for BoardConfigSoong.mk)
+ifneq ($(wildcard $(DEVICE_PATH)/branding/bootanimation.zip),)
+TARGET_BOOTANIMATION := $(DEVICE_PATH)/branding/bootanimation.zip
+endif
+
 # Sepolicy
 include device/lineage/sepolicy/libperfmgr/sepolicy.mk
 include device/qcom/sepolicy_vndr/SEPolicy.mk

@@ -10,11 +10,13 @@
     android:sharedUserId="android.uid.system">
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <uses-permission android:name="android.permission.DEVICE_POWER" />
 
     <application
         android:label="@string/amethyst_parts_title"
+        android:icon="@drawable/ic_amethyst_parts"
         android:defaultToDeviceProtectedStorage="true"
         android:directBootAware="true"
         android:theme="@style/Theme.SubSettingsBase.Expressive">
@@ -24,7 +26,6 @@
             android:exported="true"
             android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
             <intent-filter>
-                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -33,6 +34,7 @@
         <service
             android:name=".PerfProfileTileService"
             android:exported="true"
+            android:icon="@drawable/ic_tile_perf"
             android:label="@string/perf_profile_title"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
@@ -43,6 +45,7 @@
         <service
             android:name=".DeskModeTileService"
             android:exported="true"
+            android:icon="@drawable/ic_tile_desk"
             android:label="@string/category_desk"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
@@ -53,6 +56,7 @@
         <service
             android:name=".AudioEffectsTileService"
             android:exported="true"
+            android:icon="@drawable/ic_tile_audio"
             android:label="@string/category_audio"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
@@ -63,6 +67,7 @@
         <service
             android:name=".CameraTileService"
             android:exported="true"
+            android:icon="@drawable/ic_tile_camera"
             android:label="@string/camera_tile_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
@@ -73,6 +78,7 @@
         <activity
             android:name=".AmethystPartsActivity"
             android:exported="true"
+            android:icon="@drawable/ic_amethyst_parts"
             android:label="@string/amethyst_parts_title"
             android:configChanges="orientation|screenSize">
             <intent-filter>
