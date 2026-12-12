@@ -44,6 +44,12 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/category_desk">
+        <SwitchPreferenceCompat
+            android:key="amethyst_desk_windowing"
+            android:title="@string/desk_windowing_title"
+            android:summary="@string/desk_windowing_summary"
+            android:defaultValue="false" />
+
         <Preference
             android:key="amethyst_desk_cast"
             android:title="@string/desk_cast_title"

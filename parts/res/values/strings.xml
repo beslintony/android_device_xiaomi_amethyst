@@ -23,9 +23,12 @@
     <string name="audio_dolby_summary">Open Dolby Atmos spatial and EQ controls</string>
     <string name="audio_viper_title">ViPER4Android FX</string>
     <string name="audio_viper_summary">Open ViPER4Android advanced DSP</string>
+    <string name="audio_tile_subtitle">Dolby / ViPER</string>
 
     <string name="category_desk">AmethystOS Desk</string>
     <string name="desk_tile_subtitle">Wireless Cast</string>
+    <string name="desk_windowing_title">Desktop windowing on external displays</string>
+    <string name="desk_windowing_summary">Enable freeform windows and desktop mode when casting or using USB-C virtual displays</string>
     <string name="desk_cast_title">Wireless display (Miracast / WFD)</string>
     <string name="desk_cast_summary">Cast to a TV or monitor with desktop windowing</string>
 

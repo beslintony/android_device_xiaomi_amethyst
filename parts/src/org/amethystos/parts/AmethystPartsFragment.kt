@@ -12,6 +12,7 @@ import android.provider.Settings
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.SwitchPreferenceCompat
 import java.io.File
 
 class AmethystPartsFragment : PreferenceFragmentCompat() {
@@ -34,6 +35,19 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
         bindAction("amethyst_charging_control", Intent("org.lineageos.lineageparts.CHARGING_CONTROL_SETTINGS"))
         bindPackageLauncher("amethyst_audio_dolby", "com.dolby.daxappui")
         bindPackageLauncher("amethyst_audio_viper", "com.pittvandewitt.viperfx")
+
+        val cr = requireContext().contentResolver
+        val deskPref = findPreference<SwitchPreferenceCompat>("amethyst_desk_windowing")
+        val freeformOn = Settings.Global.getInt(cr, "enable_freeform_support", 0) == 1
+        val extDesktopOn = Settings.Global.getInt(cr, "force_desktop_mode_on_external_displays", 0) == 1
+        deskPref?.isChecked = freeformOn && extDesktopOn
+        deskPref?.setOnPreferenceChangeListener { _, newValue ->
+            val enabled = if (newValue as Boolean) 1 else 0
+            Settings.Global.putInt(cr, "enable_freeform_support", enabled)
+            Settings.Global.putInt(cr, "force_desktop_mode_on_external_displays", enabled)
+            true
+        }
+
         bindAction("amethyst_desk_cast", Intent(Settings.ACTION_CAST_SETTINGS))
 
         val version = SystemProperties.get("ro.amethystos.version", "0.1.0")

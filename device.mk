@@ -220,6 +220,7 @@ PRODUCT_PACKAGES += \
     init.qcom.rc \
     init.recovery.qcom.rc \
     init.target.power.rc \
+    init.amethystos.rc \
     init.target.rc
 
 PRODUCT_PACKAGES += \

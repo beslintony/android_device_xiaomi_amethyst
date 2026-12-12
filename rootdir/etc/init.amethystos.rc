@@ -1,0 +1,23 @@
+#
+# SPDX-FileCopyrightText: 2026 AmethystOS
+# SPDX-License-Identifier: Apache-2.0
+#
+# AmethystOS performance profile hooks.
+# Triggered by AmethystParts when the user switches between
+# Battery, Balanced, and Performance profiles.
+#
+
+on property:vendor.amethystos.perf_profile=battery
+    write /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us 0
+    write /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us 0
+    write /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us 0
+
+on property:vendor.amethystos.perf_profile=balanced
+    write /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us 0
+    write /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us 0
+    write /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us 0
+
+on property:vendor.amethystos.perf_profile=performance
+    write /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us 500
+    write /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us 3000
+    write /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us 3000

@@ -50,6 +50,16 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name=".AudioEffectsTileService"
+            android:exported="true"
+            android:label="@string/category_audio"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <activity
             android:name=".AmethystPartsActivity"
             android:exported="true"
