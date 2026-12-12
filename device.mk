@@ -496,3 +496,7 @@ PRODUCT_DEXPREOPT_SPEED_APPS += \
     Settings \
     SystemUI \
     TrebuchetQuickStep
+
+# AmethystOS Settings extension (IA_SETTINGS injection, zero Settings fork)
+PRODUCT_PACKAGES += \
+    AmethystParts

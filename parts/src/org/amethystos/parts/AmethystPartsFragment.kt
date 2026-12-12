@@ -1,0 +1,78 @@
+/*
+ * SPDX-FileCopyrightText: 2026 AmethystOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package org.amethystos.parts
+
+import android.content.Intent
+import android.os.Bundle
+import android.os.SystemProperties
+import android.provider.Settings
+import androidx.preference.ListPreference
+import androidx.preference.Preference
+import androidx.preference.PreferenceFragmentCompat
+import java.io.File
+
+class AmethystPartsFragment : PreferenceFragmentCompat() {
+
+    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        setPreferencesFromResource(R.xml.amethyst_parts, rootKey)
+
+        val perfPref = findPreference<ListPreference>("amethyst_perf_profile")
+        val currentProfile = SystemProperties.get(PROP_PERF_PROFILE, "balanced")
+        perfPref?.value = currentProfile
+        perfPref?.setOnPreferenceChangeListener { _, newValue ->
+            val profile = newValue as String
+            SystemProperties.set(PROP_PERF_PROFILE, profile)
+            true
+        }
+
+        bindAction("amethyst_charging_control", Intent("org.lineageos.lineageparts.CHARGING_CONTROL_SETTINGS"))
+        bindPackageLauncher("amethyst_audio_dolby", "com.dolby.daxappui")
+        bindPackageLauncher("amethyst_audio_viper", "com.pittvandewitt.viperfx")
+        bindAction("amethyst_desk_cast", Intent(Settings.ACTION_CAST_SETTINGS))
+
+        val version = SystemProperties.get("ro.amethystos.version", "0.1.0")
+        val channel = SystemProperties.get("ro.amethystos.channel", "UNOFFICIAL")
+        findPreference<Preference>("amethyst_about_version")?.summary = "$version ($channel)"
+        findPreference<Preference>("amethyst_about_build")?.summary =
+            SystemProperties.get("ro.lineage.display.version", "LineageOS 24.0")
+        findPreference<Preference>("amethyst_about_kernel")?.summary = readKernelVersion()
+    }
+
+    private fun bindAction(key: String, intent: Intent) {
+        val pref = findPreference<Preference>(key) ?: return
+        val pm = requireContext().packageManager
+        if (intent.resolveActivity(pm) == null) {
+            pref.isVisible = false
+            return
+        }
+        pref.setOnPreferenceClickListener {
+            startActivity(intent)
+            true
+        }
+    }
+
+    private fun bindPackageLauncher(key: String, packageName: String) {
+        val pref = findPreference<Preference>(key) ?: return
+        val launchIntent = requireContext().packageManager.getLaunchIntentForPackage(packageName)
+        if (launchIntent == null) {
+            pref.isVisible = false
+            return
+        }
+        pref.setOnPreferenceClickListener {
+            startActivity(launchIntent)
+            true
+        }
+    }
+
+    private fun readKernelVersion(): String =
+        runCatching {
+            File("/proc/version").readText().trim().split(" ").take(3).joinToString(" ")
+        }.getOrDefault("Linux 6.1")
+
+    companion object {
+        private const val PROP_PERF_PROFILE = "persist.amethystos.perf_profile"
+    }
+}

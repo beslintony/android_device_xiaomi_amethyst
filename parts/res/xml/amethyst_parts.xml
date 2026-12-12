@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:title="@string/category_performance">
+        <ListPreference
+            android:key="amethyst_perf_profile"
+            android:title="@string/perf_profile_title"
+            android:entries="@array/perf_profile_entries"
+            android:entryValues="@array/perf_profile_values"
+            android:defaultValue="balanced"
+            android:summary="%s" />
+
+        <Preference
+            android:key="amethyst_charging_control"
+            android:title="@string/charging_control_title"
+            android:summary="@string/charging_control_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/category_audio">
+        <SwitchPreferenceCompat
+            android:key="amethyst_audio_safe_routing"
+            android:title="@string/audio_safe_routing_title"
+            android:summary="@string/audio_safe_routing_summary"
+            android:defaultValue="true" />
+
+        <Preference
+            android:key="amethyst_audio_dolby"
+            android:title="@string/audio_dolby_title"
+            android:summary="@string/audio_dolby_summary" />
+
+        <Preference
+            android:key="amethyst_audio_viper"
+            android:title="@string/audio_viper_title"
+            android:summary="@string/audio_viper_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/category_desk">
+        <Preference
+            android:key="amethyst_desk_cast"
+            android:title="@string/desk_cast_title"
+            android:summary="@string/desk_cast_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/category_about">
+        <Preference
+            android:key="amethyst_about_version"
+            android:title="@string/about_version_title"
+            android:selectable="false" />
+        <Preference
+            android:key="amethyst_about_build"
+            android:title="@string/about_build_title"
+            android:selectable="false" />
+        <Preference
+            android:key="amethyst_about_kernel"
+            android:title="@string/about_kernel_title"
+            android:selectable="false" />
+    </PreferenceCategory>
+</PreferenceScreen>
