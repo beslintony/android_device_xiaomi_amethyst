@@ -7,17 +7,17 @@
 # Battery, Balanced, and Performance profiles.
 #
 
-on property:vendor.amethystos.perf_profile=battery
+on property:persist.amethystos.perf_profile=battery
     write /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us 0
     write /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us 0
     write /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us 0
 
-on property:vendor.amethystos.perf_profile=balanced
+on property:persist.amethystos.perf_profile=balanced
     write /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us 0
     write /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us 0
     write /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us 0
 
-on property:vendor.amethystos.perf_profile=performance
+on property:persist.amethystos.perf_profile=performance
     write /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us 500
     write /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us 3000
     write /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us 3000

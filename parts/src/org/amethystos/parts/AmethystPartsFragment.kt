@@ -5,6 +5,7 @@
 
 package org.amethystos.parts
 
+import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemProperties
@@ -33,8 +34,12 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
             SystemTelemetry.readSummary(requireContext())
 
         bindAction("amethyst_charging_control", Intent("org.lineageos.lineageparts.CHARGING_CONTROL_SETTINGS"))
-        bindPackageLauncher("amethyst_audio_dolby", "com.dolby.daxappui")
-        bindPackageLauncher("amethyst_audio_viper", "com.pittvandewitt.viperfx")
+
+        val safeRoutingPref = findPreference<SwitchPreferenceCompat>("amethyst_audio_safe_routing")
+        val bothDspInstalled =
+            hasLauncher(PKG_DOLBY) && hasLauncher(PKG_VIPER)
+        bindAudioLauncher("amethyst_audio_dolby", PKG_DOLBY, bothDspInstalled, safeRoutingPref)
+        bindAudioLauncher("amethyst_audio_viper", PKG_VIPER, bothDspInstalled, safeRoutingPref)
 
         val cr = requireContext().contentResolver
         val deskPref = findPreference<SwitchPreferenceCompat>("amethyst_desk_windowing")
@@ -71,7 +76,15 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
         }
     }
 
-    private fun bindPackageLauncher(key: String, packageName: String) {
+    private fun hasLauncher(packageName: String): Boolean =
+        requireContext().packageManager.getLaunchIntentForPackage(packageName) != null
+
+    private fun bindAudioLauncher(
+        key: String,
+        packageName: String,
+        bothDspInstalled: Boolean,
+        safeRoutingPref: SwitchPreferenceCompat?,
+    ) {
         val pref = findPreference<Preference>(key) ?: return
         val launchIntent = requireContext().packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
@@ -79,7 +92,22 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
             return
         }
         pref.setOnPreferenceClickListener {
-            startActivity(launchIntent)
+            if (bothDspInstalled && safeRoutingPref?.isChecked == true) {
+                AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.audio_guard_dialog_title)
+                    .setMessage(R.string.audio_guard_dialog_message)
+                    .setPositiveButton(R.string.audio_guard_continue) { _, _ ->
+                        startActivity(launchIntent)
+                    }
+                    .setNeutralButton(R.string.audio_guard_disable_warning) { _, _ ->
+                        safeRoutingPref.isChecked = false
+                        startActivity(launchIntent)
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            } else {
+                startActivity(launchIntent)
+            }
             true
         }
     }
@@ -90,6 +118,7 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
         }.getOrDefault("Linux 6.1")
 
     companion object {
-        private const val PROP_PERF_PROFILE = "persist.amethystos.perf_profile"
+        private const val PKG_DOLBY = "com.dolby.daxappui"
+        private const val PKG_VIPER = "com.pittvandewitt.viperfx"
     }
 }

@@ -1,0 +1,3 @@
+# Allow AmethystParts (system_app) to read and update the performance profile property
+set_prop(system_app, amethystos_perf_prop)
+get_prop(system_app, amethystos_perf_prop)

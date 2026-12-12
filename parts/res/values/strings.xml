@@ -24,6 +24,10 @@
     <string name="audio_viper_title">ViPER4Android FX</string>
     <string name="audio_viper_summary">Open ViPER4Android advanced DSP</string>
     <string name="audio_tile_subtitle">Dolby / ViPER</string>
+    <string name="audio_guard_dialog_title">Avoid double audio processing</string>
+    <string name="audio_guard_dialog_message">Both Dolby Atmos and ViPER4Android FX are installed. Running both DSPs simultaneously can cause clipping or distortion. Disable the other effect before enabling this one.</string>
+    <string name="audio_guard_continue">Open</string>
+    <string name="audio_guard_disable_warning">Don\'t warn again</string>
 
     <string name="category_desk">AmethystOS Desk</string>
     <string name="desk_tile_subtitle">Wireless Cast</string>

@@ -16,7 +16,6 @@ object PerformanceProfileManager {
     const val PROFILE_PERFORMANCE = "performance"
 
     private const val PROP_PERF_PROFILE = "persist.amethystos.perf_profile"
-    private const val PROP_LOW_POWER_HINT = "vendor.amethystos.perf_profile"
 
     fun getCurrentProfile(): String =
         when (SystemProperties.get(PROP_PERF_PROFILE, PROFILE_BALANCED)) {
@@ -38,7 +37,6 @@ object PerformanceProfileManager {
             else -> PROFILE_BALANCED
         }
         SystemProperties.set(PROP_PERF_PROFILE, normalized)
-        runCatching { SystemProperties.set(PROP_LOW_POWER_HINT, normalized) }
 
         val cr = context.contentResolver
         val pm = context.getSystemService(PowerManager::class.java)
