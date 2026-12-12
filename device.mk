@@ -338,6 +338,10 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.sensor.stepcounter.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.stepcounter.xml \
     frameworks/native/data/etc/android.hardware.sensor.stepdetector.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.stepdetector.xml
 
+# The device uses the prebuilt ST ESE weaver from the vendor blobs.
+# Exclude the unused source module, which collides with the odm prebuilt.
+PRODUCT_SOURCE_ROOT_DIRS += -vendor/st/opensource/keymaster/weaver/libese_weaver
+
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
