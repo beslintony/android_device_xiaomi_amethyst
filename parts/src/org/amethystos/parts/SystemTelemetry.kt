@@ -6,7 +6,6 @@
 package org.amethystos.parts
 
 import android.content.Context
-import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import java.io.File
@@ -24,14 +23,24 @@ object SystemTelemetry {
             ?.ifEmpty { null }
             ?: "n/a"
 
-        val batteryIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val batteryIntent = context.registerReceiver(null, IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
         val tempTenths = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1) ?: -1
         val batteryTemp = if (tempTenths > 0) String.format("%.1f°C", tempTenths / 10.0f) else "n/a"
         val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = batteryIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
         val pct = if (level >= 0 && scale > 0) "${(level * 100) / scale}%" else "n/a"
+        val voltageMv = batteryIntent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1) ?: -1
+        val voltage = if (voltageMv > 0) "${voltageMv} mV" else "n/a"
+        val health = when (batteryIntent?.getIntExtra(BatteryManager.EXTRA_HEALTH, -1)) {
+            BatteryManager.BATTERY_HEALTH_GOOD -> "Good"
+            BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Overheat"
+            BatteryManager.BATTERY_HEALTH_COLD -> "Cold"
+            BatteryManager.BATTERY_HEALTH_DEAD -> "Dead"
+            BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Over-voltage"
+            else -> "Unknown"
+        }
 
-        return "CPU: $cpu\nGPU load: $gpu  •  Battery: $pct ($batteryTemp)"
+        return "CPU: $cpu\nGPU load: $gpu\nBattery: $pct • $batteryTemp • $voltage • Health: $health"
     }
 
     private fun readInt(path: String): Int? =

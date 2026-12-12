@@ -13,6 +13,8 @@
     <string name="perf_profile_balanced">Balanced</string>
     <string name="perf_profile_performance">Performance</string>
     <string name="perf_telemetry_title">Live system status</string>
+    <string name="perf_reset_title">Reset to Balanced</string>
+    <string name="perf_reset_summary">Restore default adaptive 60–120 Hz and WALT tuning</string>
     <string name="charging_control_title">Charging control</string>
     <string name="charging_control_summary">80% charge limit and charging schedule (Lineage Health)</string>
 
@@ -39,7 +41,13 @@
     <string name="category_about">About AmethystOS</string>
     <string name="about_version_title">AmethystOS version</string>
     <string name="about_build_title">LineageOS base</string>
+    <string name="about_build_date_title">Build date</string>
     <string name="about_kernel_title">Kernel</string>
+    <string name="about_updater_title">System updates</string>
+    <string name="about_updater_summary">Check for signed AmethystOS OTA releases</string>
+
+    <string name="camera_tile_label">Camera</string>
+    <string name="camera_tile_subtitle">Aperture</string>
 
     <string-array name="perf_profile_entries">
         <item>@string/perf_profile_battery</item>

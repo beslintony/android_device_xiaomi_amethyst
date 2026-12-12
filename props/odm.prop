@@ -28,7 +28,7 @@ vendor.audio.ultrasound.usync=100
 # Camera
 debug.config.video.p3.encode.support=true
 debug.config.video.p3.decode.support=true
-ro.camerax.extensions.enabled=false
+ro.camerax.extensions.enabled=true
 ro.camera.disableJpegR=true
 ro.camera.disableHeicUltraHDR=true
 

@@ -30,8 +30,15 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
             true
         }
 
-        findPreference<Preference>("amethyst_perf_telemetry")?.summary =
-            SystemTelemetry.readSummary(requireContext())
+        val telemetryPref = findPreference<Preference>("amethyst_perf_telemetry")
+        telemetryPref?.summary = SystemTelemetry.readSummary(requireContext())
+
+        findPreference<Preference>("amethyst_perf_reset")?.setOnPreferenceClickListener {
+            PerformanceProfileManager.applyProfile(requireContext(), PerformanceProfileManager.PROFILE_BALANCED)
+            perfPref?.value = PerformanceProfileManager.PROFILE_BALANCED
+            telemetryPref?.summary = SystemTelemetry.readSummary(requireContext())
+            true
+        }
 
         bindAction("amethyst_charging_control", Intent("org.lineageos.lineageparts.CHARGING_CONTROL_SETTINGS"))
 
@@ -60,7 +67,10 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("amethyst_about_version")?.summary = "$version ($channel)"
         findPreference<Preference>("amethyst_about_build")?.summary =
             SystemProperties.get("ro.lineage.display.version", "LineageOS 24.0")
+        findPreference<Preference>("amethyst_about_build_date")?.summary =
+            SystemProperties.get("ro.build.date", "Unknown")
         findPreference<Preference>("amethyst_about_kernel")?.summary = readKernelVersion()
+        bindPackageLauncher("amethyst_about_updater", "org.lineageos.updater")
     }
 
     private fun bindAction(key: String, intent: Intent) {
@@ -78,6 +88,19 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
 
     private fun hasLauncher(packageName: String): Boolean =
         requireContext().packageManager.getLaunchIntentForPackage(packageName) != null
+
+    private fun bindPackageLauncher(key: String, packageName: String) {
+        val pref = findPreference<Preference>(key) ?: return
+        val launchIntent = requireContext().packageManager.getLaunchIntentForPackage(packageName)
+        if (launchIntent == null) {
+            pref.isVisible = false
+            return
+        }
+        pref.setOnPreferenceClickListener {
+            startActivity(launchIntent)
+            true
+        }
+    }
 
     private fun bindAudioLauncher(
         key: String,

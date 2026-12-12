@@ -20,6 +20,11 @@
             android:selectable="false" />
 
         <Preference
+            android:key="amethyst_perf_reset"
+            android:title="@string/perf_reset_title"
+            android:summary="@string/perf_reset_summary" />
+
+        <Preference
             android:key="amethyst_charging_control"
             android:title="@string/charging_control_title"
             android:summary="@string/charging_control_summary" />
@@ -66,8 +71,16 @@
             android:title="@string/about_build_title"
             android:selectable="false" />
         <Preference
+            android:key="amethyst_about_build_date"
+            android:title="@string/about_build_date_title"
+            android:selectable="false" />
+        <Preference
             android:key="amethyst_about_kernel"
             android:title="@string/about_kernel_title"
             android:selectable="false" />
+        <Preference
+            android:key="amethyst_about_updater"
+            android:title="@string/about_updater_title"
+            android:summary="@string/about_updater_summary" />
     </PreferenceCategory>
 </PreferenceScreen>

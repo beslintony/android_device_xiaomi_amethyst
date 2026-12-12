@@ -18,9 +18,12 @@ PRODUCT_MODEL := Redmi Note 14 Pro+ 5G
 # AmethystOS identity and OTA endpoint.
 # version must stay in sync with the release tag and ota/amethyst.json.
 PRODUCT_PRODUCT_PROPERTIES += \
-    ro.amethystos.version=0.1.0 \
+    ro.amethystos.version=0.2.0 \
     ro.amethystos.channel=UNOFFICIAL \
     lineage.updater.uri=https://beslintony.github.io/amethystos/ota/amethyst.json
+
+# Calm Amethyst boot animation
+TARGET_BOOTANIMATION := device/xiaomi/amethyst/branding/bootanimation.zip
 
 # Build a user build that reports release keys when the signing keys are present.
 # The key directory itself lives outside the source tree (see docs/SIGNING.md).
