@@ -61,7 +61,8 @@
     <string name="desk_cast_summary">Cast to a TV or monitor with desktop windowing</string>
     <string name="desk_touchpad_title">Dimmed OLED Desk screen</string>
     <string name="desk_touchpad_summary">Keep phone awake at minimal OLED brightness while casting</string>
-    <string name="desk_touchpad_hint">Screen dimmed to save OLED power while casting.\nUse Back or Home to exit Desk screen.</string>
+    <string name="desk_touchpad_hint">Screen dimmed to save OLED power while casting.\nTap canvas to toggle brightness, or tap Exit Desk below.</string>
+    <string name="desk_touchpad_exit">Exit Desk screen</string>
 
     <string-array name="privacy_dns_entries">
         <item>@string/privacy_dns_off</item>

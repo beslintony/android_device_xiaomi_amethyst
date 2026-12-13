@@ -46,3 +46,10 @@ on property:persist.amethystos.thermal_sconfig=14
 
 on property:persist.amethystos.thermal_sconfig=20
     write /sys/class/thermal/thermal_message/sconfig 20
+
+# Treble-clean bridge for Anti-flicker (DC dimming) from system_app to vendor prop
+on property:persist.amethystos.dc_dimming=true
+    setprop persist.vendor.dc_backlight.enable true
+
+on property:persist.amethystos.dc_dimming=false
+    setprop persist.vendor.dc_backlight.enable false

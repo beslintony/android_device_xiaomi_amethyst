@@ -54,11 +54,11 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
         val cr = requireContext().contentResolver
 
         val dcPref = findPreference<SwitchPreferenceCompat>("amethyst_display_dc_dimming")
-        dcPref?.isChecked = SystemProperties.getBoolean("persist.vendor.dc_backlight.enable", false)
+        dcPref?.isChecked = SystemProperties.getBoolean("persist.amethystos.dc_dimming", false)
         dcPref?.setOnPreferenceChangeListener { _, newValue ->
             val enabled = newValue as Boolean
             runCatching {
-                SystemProperties.set("persist.vendor.dc_backlight.enable", if (enabled) "true" else "false")
+                SystemProperties.set("persist.amethystos.dc_dimming", if (enabled) "true" else "false")
             }
             true
         }
