@@ -187,6 +187,9 @@ ifneq ($(wildcard $(DEVICE_PATH)/branding/bootanimation.zip),)
 TARGET_BOOTANIMATION := $(DEVICE_PATH)/branding/bootanimation.zip
 endif
 
+# Keep recovery header clear of the amethyst top punch-hole camera cutout
+TARGET_RECOVERY_UI_MARGIN_HEIGHT := 104
+
 # Sepolicy
 include device/lineage/sepolicy/libperfmgr/sepolicy.mk
 include device/qcom/sepolicy_vndr/SEPolicy.mk
