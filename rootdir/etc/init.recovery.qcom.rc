@@ -25,14 +25,6 @@
 # OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
 # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-on early-init
-    insmod /vendor/lib/modules/q6_pdr_dlkm.ko
-    insmod /vendor/lib/modules/q6_notifier_dlkm.ko
-    insmod /vendor/lib/modules/snd_event_dlkm.ko
-    insmod /vendor/lib/modules/gpr_dlkm.ko
-    insmod /vendor/lib/modules/spf_core_dlkm.ko
-    insmod /vendor/lib/modules/adsp_loader_dlkm.ko
-
 on init
     write /sys/class/backlight/panel0-backlight/brightness 200
     setprop sys.usb.configfs 1
@@ -43,15 +35,31 @@ on property:ro.boot.usbcontroller=*
     write /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode peripheral
     wait /sys/class/udc/${ro.boot.usbcontroller} 1
 
+# Charger-PD discovery service, started explicitly in on fs below.
+service vendor.pd_mapper /system/bin/pd-mapper
+    class core
+    user system
+    group system
+    disabled
+
 on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
     write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
-    mkdir /vendor/firmware_mnt
-    mkdir /vendor/firmware
-    mount_all /vendor/etc/charger_fstab.qti --early
-    mount none /vendor/firmware_mnt/image /vendor/firmware bind rec
-    wait /sys/kernel/boot_adsp/boot
+
+    # The battery charger is an ADSP rpmsg child. Mount only the active modem
+    # slot (no /vendor/firmware bind mount, which broke sideload unmounts), then
+    # start PD mapping before booting ADSP.
+    mkdir /vendor/firmware_mnt 0755
+    wait /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} 10
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /vendor/firmware_mnt ro shortname=lower,uid=1000,gid=1000,dmask=0227,fmask=0337,context=u:object_r:firmware_file:s0
+    start vendor.pd_mapper
+    wait /vendor/firmware_mnt/image/adsp.mdt 10
+    wait /sys/kernel/boot_adsp/boot 10
     write /sys/kernel/boot_adsp/boot 1
-    wait /sys/class/power_supply/battery
+
+    # Do not leave firmware_mnt busy: recovery unmounts partitions before an
+    # A/B install, and a held bind mount used to abort sideload with EBUSY.
+    wait /sys/class/power_supply/battery/capacity 30
+    exec /system/bin/umount -l /vendor/firmware_mnt
 # END Recovery_StabilityEnhance

@@ -1,2 +1,11 @@
 # Allow recovery (libfs_mgr) to read /sys/fs/f2fs/features/linear_lookup
 recovery_only(`r_dir_file(recovery, sysfs_fs_f2fs)')
+
+# Recovery's BatteryMonitor and health HAL read the real fuel gauge and USB
+# charging state, rather than the hard-coded 100% fallback.
+recovery_only(`
+    r_dir_file(recovery, vendor_sysfs_battery_supply)
+    r_dir_file(recovery, vendor_sysfs_usb_supply)
+    allow recovery vendor_sysfs_battery_supply:lnk_file r_file_perms;
+    allow recovery vendor_sysfs_usb_supply:lnk_file r_file_perms;
+')

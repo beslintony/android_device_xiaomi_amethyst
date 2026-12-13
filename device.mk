@@ -217,6 +217,13 @@ PRODUCT_PACKAGES += \
     init.target.power.rc \
     init.target.rc
 
+# Recovery charger/PD discovery support. ADSP kernel modules are staged in
+# vendor_boot through BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD.
+# The recovery variant pulls in libjson and the QMI libraries transitively;
+# normal vendor variants are already provided by amethyst-vendor.mk.
+PRODUCT_PACKAGES += \
+    pd-mapper.recovery
+
 PRODUCT_PACKAGES += \
     init.class_main.sh \
     init.kernel.post_boot-memory.sh \
