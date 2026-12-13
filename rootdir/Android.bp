@@ -111,7 +111,7 @@ prebuilt_etc {
     name: "init.amethystos.rc",
     src: "etc/init.amethystos.rc",
     sub_dir: "init",
-    vendor: true,
+    system_ext_specific: true,
 }
 
 prebuilt_etc {
