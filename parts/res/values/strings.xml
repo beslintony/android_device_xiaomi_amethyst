@@ -95,11 +95,21 @@
     <string name="about_build_date_title">Build date</string>
     <string name="about_kernel_title">Kernel</string>
     <string name="about_hardware_title">Hardware &amp; sensors</string>
+    <string name="about_backup_title">Encrypted backup (Seedvault)</string>
+    <string name="about_backup_summary">Back up apps and data before installing OTA updates</string>
     <string name="about_updater_title">System updates</string>
     <string name="about_updater_summary">Check for signed AmethystOS OTA releases</string>
 
     <string name="camera_tile_label">Camera</string>
     <string name="camera_tile_subtitle">Aperture</string>
+    <string name="torch_tile_label">Torch brightness</string>
+    <string name="torch_level_off">Off</string>
+    <string name="torch_level_low">Low</string>
+    <string name="torch_level_medium">Medium</string>
+    <string name="torch_level_high">High</string>
+    <string name="reading_tile_label">Reading mode</string>
+    <string name="reading_tile_on">Grayscale</string>
+    <string name="reading_tile_off">Off</string>
 
     <string-array name="perf_profile_entries">
         <item>@string/perf_profile_battery</item>

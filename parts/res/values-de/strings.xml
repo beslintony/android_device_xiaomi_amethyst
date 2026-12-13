@@ -79,9 +79,19 @@
     <string name="about_build_date_title">Build-Datum</string>
     <string name="about_kernel_title">Kernel</string>
     <string name="about_hardware_title">Hardware &amp; Sensoren</string>
+    <string name="about_backup_title">Verschlüsseltes Backup (Seedvault)</string>
+    <string name="about_backup_summary">Apps und Daten vor OTA-Updates sichern</string>
     <string name="about_updater_title">Systemupdates</string>
     <string name="about_updater_summary">Nach signierten AmethystOS-OTA-Releases suchen</string>
 
     <string name="camera_tile_label">Kamera</string>
     <string name="camera_tile_subtitle">Aperture</string>
+    <string name="torch_tile_label">Taschenlampe</string>
+    <string name="torch_level_off">Aus</string>
+    <string name="torch_level_low">Niedrig</string>
+    <string name="torch_level_medium">Mittel</string>
+    <string name="torch_level_high">Hoch</string>
+    <string name="reading_tile_label">Lesemodus</string>
+    <string name="reading_tile_on">Graustufen</string>
+    <string name="reading_tile_off">Aus</string>
 </resources>

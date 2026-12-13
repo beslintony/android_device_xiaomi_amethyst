@@ -79,6 +79,28 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name=".TorchTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_torch"
+            android:label="@string/torch_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".ReadingModeTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_reading"
+            android:label="@string/reading_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <activity
             android:name=".AmethystPartsActivity"
             android:exported="true"
