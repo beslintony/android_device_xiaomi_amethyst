@@ -231,14 +231,10 @@ WPA_SUPPLICANT_VERSION := VER_0_8_X
 # Inherit the proprietary files
 include vendor/xiaomi/amethyst/BoardConfigVendor.mk
 
-# Optional Dolby Atmos (hardware/dolby)
+# Optional Dolby Atmos (hardware/dolby). dolby.mk is self-contained and adds
+# the sepolicy, VINTF fragments, packages and properties. Do not duplicate the
+# VINTF entries here: the assembler rejects duplicate media.c2 entries.
 ifneq ($(wildcard hardware/dolby/BoardConfig.mk),)
 include hardware/dolby/BoardConfig.mk
-else ifneq ($(wildcard hardware/dolby/dolby.mk),)
-BOARD_VENDOR_SEPOLICY_DIRS += hardware/dolby/sepolicy/vendor
-DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += hardware/dolby/configs/vintf/dolby_framework_matrix.xml
-DEVICE_MANIFEST_FILE += \
-    hardware/dolby/configs/vintf/vendor.dolby.hardware.dms@2.0-service.xml \
-    hardware/dolby/configs/vintf/vendor.dolby.media.c2@1.0-service.xml
 endif
 
