@@ -15,13 +15,13 @@ class BootCompletedReceiver : BroadcastReceiver() {
             val saved = PerformanceProfileManager.getCurrentProfile()
             PerformanceProfileManager.applyProfile(context, saved)
             if (PerAppRefreshStore.isEnabled(context)) {
-                context.startService(Intent(context, RefreshRateService::class.java))
+                runCatching { context.startService(Intent(context, RefreshRateService::class.java)) }
             }
             if (PocketModeService.isEnabled(context)) {
-                context.startService(Intent(context, PocketModeService::class.java))
+                runCatching { context.startService(Intent(context, PocketModeService::class.java)) }
             }
             if (UsbLockService.isEnabled(context)) {
-                context.startService(Intent(context, UsbLockService::class.java))
+                runCatching { context.startService(Intent(context, UsbLockService::class.java)) }
             }
         }
     }

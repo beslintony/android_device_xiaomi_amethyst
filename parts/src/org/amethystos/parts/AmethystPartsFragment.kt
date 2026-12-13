@@ -18,6 +18,17 @@ import java.io.File
 
 class AmethystPartsFragment : PreferenceFragmentCompat() {
 
+    override fun onResume() {
+        super.onResume()
+        val ctx = context ?: return
+        findPreference<ListPreference>("amethyst_perf_profile")?.value =
+            PerformanceProfileManager.getCurrentProfile()
+        findPreference<Preference>("amethyst_perf_telemetry")?.summary =
+            SystemTelemetry.readSummary(ctx)
+        findPreference<Preference>("amethyst_audio_active_output")?.summary =
+            AudioRoutingHelper.activeOutputSummary(ctx)
+    }
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.amethyst_parts, rootKey)
 

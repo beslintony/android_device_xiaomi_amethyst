@@ -6,7 +6,6 @@
 <permissions>
     <privapp-permissions package="org.amethystos.parts">
         <permission name="android.permission.DEVICE_POWER" />
-        <permission name="android.permission.INTERACT_ACROSS_USERS" />
         <permission name="android.permission.MANAGE_ACTIVITY_TASKS" />
         <permission name="android.permission.MANAGE_USB" />
         <permission name="android.permission.WRITE_SECURE_SETTINGS" />

@@ -36,7 +36,8 @@ object PerformanceProfileManager {
             PROFILE_BATTERY, PROFILE_PERFORMANCE -> profile
             else -> PROFILE_BALANCED
         }
-        SystemProperties.set(PROP_PERF_PROFILE, normalized)
+        runCatching { SystemProperties.set(PROP_PERF_PROFILE, normalized) }
+        ThermalProfileHelper.restoreGlobalDefault()
 
         val cr = context.contentResolver
         val pm = context.getSystemService(PowerManager::class.java)
@@ -45,17 +46,17 @@ object PerformanceProfileManager {
             PROFILE_BATTERY -> {
                 Settings.System.putFloat(cr, "peak_refresh_rate", 60.0f)
                 Settings.System.putFloat(cr, "min_refresh_rate", 60.0f)
-                pm?.setPowerSaveModeEnabled(true)
+                runCatching { pm?.setPowerSaveModeEnabled(true) }
             }
             PROFILE_BALANCED -> {
                 Settings.System.putFloat(cr, "peak_refresh_rate", 120.0f)
                 Settings.System.putFloat(cr, "min_refresh_rate", 60.0f)
-                pm?.setPowerSaveModeEnabled(false)
+                runCatching { pm?.setPowerSaveModeEnabled(false) }
             }
             PROFILE_PERFORMANCE -> {
                 Settings.System.putFloat(cr, "peak_refresh_rate", 120.0f)
                 Settings.System.putFloat(cr, "min_refresh_rate", 120.0f)
-                pm?.setPowerSaveModeEnabled(false)
+                runCatching { pm?.setPowerSaveModeEnabled(false) }
             }
         }
     }

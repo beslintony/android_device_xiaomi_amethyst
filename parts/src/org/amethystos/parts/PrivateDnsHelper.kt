@@ -37,8 +37,9 @@ object PrivateDnsHelper {
                 Settings.Global.putString(cr, "private_dns_mode", "opportunistic")
             }
             else -> {
-                Settings.Global.putString(cr, "private_dns_mode", "hostname")
+                // Write specifier before switching mode so ConnectivityService sees the new host immediately
                 Settings.Global.putString(cr, "private_dns_specifier", preset)
+                Settings.Global.putString(cr, "private_dns_mode", "hostname")
             }
         }
     }
