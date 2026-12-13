@@ -19,6 +19,12 @@
             android:defaultValue="balanced"
             android:summary="%s" />
 
+        <SwitchPreferenceCompat
+            android:key="amethyst_perf_game_mode"
+            android:title="@string/perf_game_mode_title"
+            android:summary="@string/perf_game_mode_summary"
+            android:defaultValue="false" />
+
         <Preference
             android:key="amethyst_perf_reset"
             android:title="@string/perf_reset_title"

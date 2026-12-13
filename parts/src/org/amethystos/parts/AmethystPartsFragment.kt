@@ -52,6 +52,20 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
             true
         }
 
+        val gameModePref = findPreference<SwitchPreferenceCompat>("amethyst_perf_game_mode")
+        gameModePref?.isChecked = GameModeHelper.isEnabled(ctx)
+        gameModePref?.setOnPreferenceChangeListener { _, newValue ->
+            val enabled = newValue as Boolean
+            GameModeHelper.setEnabled(ctx, enabled)
+            val svc = Intent(ctx, RefreshRateService::class.java)
+            if (enabled || PerAppRefreshStore.isEnabled(ctx)) {
+                ctx.startService(svc)
+            } else {
+                ctx.stopService(svc)
+            }
+            true
+        }
+
         findPreference<Preference>("amethyst_perf_reset")?.setOnPreferenceClickListener {
             PerformanceProfileManager.applyProfile(ctx, PerformanceProfileManager.PROFILE_BALANCED)
             perfPref?.value = PerformanceProfileManager.PROFILE_BALANCED
@@ -83,7 +97,7 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
             val enabled = newValue as Boolean
             PerAppRefreshStore.setEnabled(ctx, enabled)
             val svc = Intent(ctx, RefreshRateService::class.java)
-            if (enabled) ctx.startService(svc) else ctx.stopService(svc)
+            if (enabled || GameModeHelper.isEnabled(ctx)) ctx.startService(svc) else ctx.stopService(svc)
             true
         }
 

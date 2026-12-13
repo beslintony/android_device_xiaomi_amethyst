@@ -25,7 +25,9 @@ class RefreshRateService : Service() {
 
     private val taskListener = object : TaskStackListener() {
         override fun onTaskStackChanged() {
-            if (!PerAppRefreshStore.isEnabled(this@RefreshRateService)) return
+            val rrEnabled = PerAppRefreshStore.isEnabled(this@RefreshRateService)
+            val gameEnabled = GameModeHelper.isEnabled(this@RefreshRateService)
+            if (!rrEnabled && !gameEnabled) return
             val topPkg = runCatching {
                 ActivityTaskManager.getService()
                     .focusedRootTaskInfo
@@ -36,8 +38,11 @@ class RefreshRateService : Service() {
             if (topPkg == lastPackage) return
             lastPackage = topPkg
             mainHandler.post {
-                applyForPackage(topPkg)
-                ThermalProfileHelper.applyForPackage(this@RefreshRateService, topPkg)
+                if (rrEnabled) {
+                    applyForPackage(topPkg)
+                    ThermalProfileHelper.applyForPackage(this@RefreshRateService, topPkg)
+                }
+                GameModeHelper.onForegroundPackageChanged(this@RefreshRateService, topPkg)
             }
         }
     }
@@ -58,6 +63,7 @@ class RefreshRateService : Service() {
         }
         applyGlobalProfileRefreshRate()
         ThermalProfileHelper.restoreGlobalDefault()
+        GameModeHelper.restoreIfActive(this)
         super.onDestroy()
     }
 

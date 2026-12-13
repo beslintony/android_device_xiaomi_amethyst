@@ -14,6 +14,8 @@
     <string name="perf_profile_balanced">Balanced</string>
     <string name="perf_profile_performance">Performance</string>
     <string name="perf_telemetry_title">Live system status</string>
+    <string name="perf_game_mode_title">Game Mode (Auto-DND)</string>
+    <string name="perf_game_mode_summary">Silence heads-up notifications automatically while a game is in the foreground</string>
     <string name="perf_reset_title">Reset to Balanced</string>
     <string name="perf_reset_summary">Restore default adaptive 60–120 Hz and WALT tuning</string>
     <string name="charging_control_title">Charging control</string>

@@ -14,6 +14,8 @@
     <string name="perf_profile_balanced">Ausgewogen</string>
     <string name="perf_profile_performance">Leistung</string>
     <string name="perf_telemetry_title">Live-Systemstatus</string>
+    <string name="perf_game_mode_title">Spielmodus (Auto-Bitte-nicht-stören)</string>
+    <string name="perf_game_mode_summary">Pop-up-Benachrichtigungen während Spielen automatisch stummschalten</string>
     <string name="perf_reset_title">Auf Ausgewogen zurücksetzen</string>
     <string name="perf_reset_summary">Standard 60–120 Hz und WALT-Tuning wiederherstellen</string>
     <string name="charging_control_title">Ladesteuerung</string>

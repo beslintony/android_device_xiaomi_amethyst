@@ -14,7 +14,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
             val saved = PerformanceProfileManager.getCurrentProfile()
             PerformanceProfileManager.applyProfile(context, saved)
-            if (PerAppRefreshStore.isEnabled(context)) {
+            if (PerAppRefreshStore.isEnabled(context) || GameModeHelper.isEnabled(context)) {
                 runCatching { context.startService(Intent(context, RefreshRateService::class.java)) }
             }
             if (PocketModeService.isEnabled(context)) {
