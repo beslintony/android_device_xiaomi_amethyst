@@ -1,0 +1,14 @@
+//
+// SPDX-FileCopyrightText: 2026 AmethystOS
+// SPDX-License-Identifier: Apache-2.0
+//
+
+android_app {
+    name: "AmethystWallpapers",
+    product_specific: true,
+    sdk_version: "current",
+    use_embedded_native_libs: false,
+    optimize: {
+        enabled: false,
+    },
+}
