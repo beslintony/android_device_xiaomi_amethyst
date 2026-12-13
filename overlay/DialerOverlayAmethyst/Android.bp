@@ -1,0 +1,9 @@
+//
+// SPDX-FileCopyrightText: 2026 AmethystOS
+// SPDX-License-Identifier: Apache-2.0
+//
+
+runtime_resource_overlay {
+    name: "DialerOverlayAmethyst",
+    product_specific: true,
+}

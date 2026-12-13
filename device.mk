@@ -500,4 +500,5 @@ PRODUCT_DEXPREOPT_SPEED_APPS += \
 
 # AmethystOS Settings extension (IA_SETTINGS injection, zero Settings fork)
 PRODUCT_PACKAGES += \
-    AmethystParts
+    AmethystParts \
+    DialerOverlayAmethyst
