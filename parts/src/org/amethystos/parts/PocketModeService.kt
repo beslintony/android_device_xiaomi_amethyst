@@ -5,6 +5,7 @@
 
 package org.amethystos.parts
 
+import android.app.KeyguardManager
 import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -44,7 +45,11 @@ class PocketModeService : Service() {
         super.onCreate()
         sensorManager = getSystemService(SensorManager::class.java)
         proximitySensor = sensorManager?.getDefaultSensor(Sensor.TYPE_PROXIMITY)
-        registerReceiver(screenReceiver, IntentFilter(Intent.ACTION_SCREEN_ON))
+        registerReceiver(
+            screenReceiver,
+            IntentFilter(Intent.ACTION_SCREEN_ON),
+            Context.RECEIVER_NOT_EXPORTED,
+        )
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -66,7 +71,8 @@ class PocketModeService : Service() {
             override fun onSensorChanged(event: SensorEvent) {
                 clearSensorListener()
                 val distance = event.values.firstOrNull() ?: return
-                if (distance < sensor.maximumRange) {
+                val km = getSystemService(KeyguardManager::class.java)
+                if (distance < sensor.maximumRange && km?.isKeyguardLocked == true) {
                     getSystemService(PowerManager::class.java)
                         ?.goToSleep(SystemClock.uptimeMillis())
                 }

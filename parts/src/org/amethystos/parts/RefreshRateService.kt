@@ -9,7 +9,9 @@ import android.app.ActivityTaskManager
 import android.app.Service
 import android.app.TaskStackListener
 import android.content.Intent
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.provider.Settings
 
 /**
@@ -19,6 +21,7 @@ import android.provider.Settings
 class RefreshRateService : Service() {
 
     private var lastPackage: String? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     private val taskListener = object : TaskStackListener() {
         override fun onTaskStackChanged() {
@@ -32,8 +35,10 @@ class RefreshRateService : Service() {
 
             if (topPkg == lastPackage) return
             lastPackage = topPkg
-            applyForPackage(topPkg)
-            ThermalProfileHelper.applyForPackage(this@RefreshRateService, topPkg)
+            mainHandler.post {
+                applyForPackage(topPkg)
+                ThermalProfileHelper.applyForPackage(this@RefreshRateService, topPkg)
+            }
         }
     }
 
@@ -47,9 +52,12 @@ class RefreshRateService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
     override fun onDestroy() {
+        mainHandler.removeCallbacksAndMessages(null)
         runCatching {
             ActivityTaskManager.getService().unregisterTaskStackListener(taskListener)
         }
+        applyGlobalProfileRefreshRate()
+        ThermalProfileHelper.restoreGlobalDefault()
         super.onDestroy()
     }
 
@@ -67,22 +75,24 @@ class RefreshRateService : Service() {
                 Settings.System.putFloat(cr, "peak_refresh_rate", 120.0f)
                 Settings.System.putFloat(cr, "min_refresh_rate", 120.0f)
             }
+            else -> applyGlobalProfileRefreshRate()
+        }
+    }
+
+    private fun applyGlobalProfileRefreshRate() {
+        val cr = contentResolver
+        when (PerformanceProfileManager.getCurrentProfile()) {
+            PerformanceProfileManager.PROFILE_BATTERY -> {
+                Settings.System.putFloat(cr, "peak_refresh_rate", 60.0f)
+                Settings.System.putFloat(cr, "min_refresh_rate", 60.0f)
+            }
+            PerformanceProfileManager.PROFILE_PERFORMANCE -> {
+                Settings.System.putFloat(cr, "peak_refresh_rate", 120.0f)
+                Settings.System.putFloat(cr, "min_refresh_rate", 120.0f)
+            }
             else -> {
-                // Restore the active global performance profile's refresh rate range
-                when (PerformanceProfileManager.getCurrentProfile()) {
-                    PerformanceProfileManager.PROFILE_BATTERY -> {
-                        Settings.System.putFloat(cr, "peak_refresh_rate", 60.0f)
-                        Settings.System.putFloat(cr, "min_refresh_rate", 60.0f)
-                    }
-                    PerformanceProfileManager.PROFILE_PERFORMANCE -> {
-                        Settings.System.putFloat(cr, "peak_refresh_rate", 120.0f)
-                        Settings.System.putFloat(cr, "min_refresh_rate", 120.0f)
-                    }
-                    else -> {
-                        Settings.System.putFloat(cr, "peak_refresh_rate", 120.0f)
-                        Settings.System.putFloat(cr, "min_refresh_rate", 60.0f)
-                    }
-                }
+                Settings.System.putFloat(cr, "peak_refresh_rate", 120.0f)
+                Settings.System.putFloat(cr, "min_refresh_rate", 60.0f)
             }
         }
     }

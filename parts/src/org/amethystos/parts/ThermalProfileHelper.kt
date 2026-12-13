@@ -55,6 +55,13 @@ object ThermalProfileHelper {
         }
     }
 
+    fun restoreGlobalDefault() {
+        val sconfig = defaultForGlobalProfile(PerformanceProfileManager.getCurrentProfile())
+        if (SystemProperties.get(PROP_THERMAL_SCONFIG, "") != sconfig) {
+            runCatching { SystemProperties.set(PROP_THERMAL_SCONFIG, sconfig) }
+        }
+    }
+
     private fun defaultForGlobalProfile(profile: String): String =
         when (profile) {
             PerformanceProfileManager.PROFILE_BATTERY -> "20"

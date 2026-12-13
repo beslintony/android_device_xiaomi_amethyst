@@ -12,7 +12,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.hardware.usb.UsbManager
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 
 /**
  * Opt-in security guard: switches USB to charging-only (FUNCTION_NONE) when
@@ -21,35 +23,52 @@ import android.os.IBinder
  */
 class UsbLockService : Service() {
 
+    private val handler = Handler(Looper.getMainLooper())
+
     private val lockReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (!isEnabled(context)) return
-            val km = context.getSystemService(KeyguardManager::class.java)
-            if (intent.action == Intent.ACTION_SCREEN_OFF && km?.isKeyguardLocked == true) {
-                restrictUsbData(context)
+            when (intent.action) {
+                Intent.ACTION_SCREEN_ON -> handler.removeCallbacksAndMessages(null)
+                Intent.ACTION_SCREEN_OFF -> {
+                    handler.removeCallbacksAndMessages(null)
+                    if (!restrictIfLocked(context)) {
+                        // Keyguard often engages slightly after ACTION_SCREEN_OFF
+                        handler.postDelayed({ restrictIfLocked(context) }, 1500L)
+                    }
+                }
             }
         }
     }
 
     override fun onCreate() {
         super.onCreate()
-        registerReceiver(lockReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+        }
+        registerReceiver(lockReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
     override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
         unregisterReceiver(lockReceiver)
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun restrictUsbData(context: Context) {
+    private fun restrictIfLocked(context: Context): Boolean {
+        val km = context.getSystemService(KeyguardManager::class.java)
+        val locked = km?.isKeyguardLocked == true || km?.isDeviceLocked == true
+        if (!locked) return false
         runCatching {
-            val usb = context.getSystemService(UsbManager::class.java) ?: return
+            val usb = context.getSystemService(UsbManager::class.java) ?: return true
             usb.setCurrentFunctions(UsbManager.FUNCTION_NONE)
         }
+        return true
     }
 
     companion object {

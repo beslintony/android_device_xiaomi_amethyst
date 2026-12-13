@@ -11,12 +11,14 @@ import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 class AmethystPartsActivity : CollapsingToolbarBaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        supportFragmentManager
-            .beginTransaction()
-            .replace(
-                com.android.settingslib.collapsingtoolbar.R.id.content_frame,
-                AmethystPartsFragment(),
-            )
-            .commit()
+        if (savedInstanceState == null) {
+            supportFragmentManager
+                .beginTransaction()
+                .replace(
+                    com.android.settingslib.collapsingtoolbar.R.id.content_frame,
+                    AmethystPartsFragment(),
+                )
+                .commit()
+        }
     }
 }
