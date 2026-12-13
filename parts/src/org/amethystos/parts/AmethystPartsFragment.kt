@@ -66,7 +66,25 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
         val perAppRrPref = findPreference<SwitchPreferenceCompat>("amethyst_display_per_app_rr")
         perAppRrPref?.isChecked = PerAppRefreshStore.isEnabled(requireContext())
         perAppRrPref?.setOnPreferenceChangeListener { _, newValue ->
-            PerAppRefreshStore.setEnabled(requireContext(), newValue as Boolean)
+            val enabled = newValue as Boolean
+            PerAppRefreshStore.setEnabled(requireContext(), enabled)
+            val svc = Intent(requireContext(), RefreshRateService::class.java)
+            if (enabled) requireContext().startService(svc) else requireContext().stopService(svc)
+            true
+        }
+
+        findPreference<Preference>("amethyst_display_per_app_rr_picker")?.setOnPreferenceClickListener {
+            startActivity(Intent(requireContext(), PerAppRefreshActivity::class.java))
+            true
+        }
+
+        val pocketPref = findPreference<SwitchPreferenceCompat>("amethyst_display_pocket_mode")
+        pocketPref?.isChecked = PocketModeService.isEnabled(requireContext())
+        pocketPref?.setOnPreferenceChangeListener { _, newValue ->
+            val enabled = newValue as Boolean
+            PocketModeService.setEnabled(requireContext(), enabled)
+            val svc = Intent(requireContext(), PocketModeService::class.java)
+            if (enabled) requireContext().startService(svc) else requireContext().stopService(svc)
             true
         }
 

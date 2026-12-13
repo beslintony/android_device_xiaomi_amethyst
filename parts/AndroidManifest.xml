@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <uses-permission android:name="android.permission.DEVICE_POWER" />
+    <uses-permission android:name="android.permission.MANAGE_ACTIVITY_TASKS" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 
     <application
         android:label="@string/amethyst_parts_title"
@@ -100,5 +102,18 @@
             android:exported="false"
             android:label="@string/desk_touchpad_title"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
+        <activity
+            android:name=".PerAppRefreshActivity"
+            android:exported="false"
+            android:label="@string/display_per_app_rr_picker_title" />
+
+        <service
+            android:name=".RefreshRateService"
+            android:exported="false" />
+
+        <service
+            android:name=".PocketModeService"
+            android:exported="false" />
     </application>
 </manifest>

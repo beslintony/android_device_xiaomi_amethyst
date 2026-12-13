@@ -66,6 +66,17 @@
             android:summary="@string/display_per_app_rr_summary"
             android:defaultValue="false" />
 
+        <Preference
+            android:key="amethyst_display_per_app_rr_picker"
+            android:title="@string/display_per_app_rr_picker_title"
+            android:summary="@string/display_per_app_rr_picker_summary" />
+
+        <SwitchPreferenceCompat
+            android:key="amethyst_display_pocket_mode"
+            android:title="@string/display_pocket_mode_title"
+            android:summary="@string/display_pocket_mode_summary"
+            android:defaultValue="false" />
+
         <ListPreference
             android:key="amethyst_privacy_dns"
             android:title="@string/privacy_dns_title"

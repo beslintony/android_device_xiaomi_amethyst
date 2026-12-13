@@ -37,6 +37,13 @@
     <string name="display_dc_dimming_summary">Reduce low-brightness OLED PWM flicker (hardware permitting)</string>
     <string name="display_per_app_rr_title">Smart 60/120 Hz per-app rules</string>
     <string name="display_per_app_rr_summary">Allow video and reading apps to stay at 60 Hz while keeping UI at 120 Hz</string>
+    <string name="display_per_app_rr_picker_title">Configure per-app refresh rate</string>
+    <string name="display_per_app_rr_picker_summary">Choose 60 Hz, 120 Hz, or Auto for individual apps</string>
+    <string name="rr_mode_auto">Auto (follow profile)</string>
+    <string name="rr_mode_60">60 Hz (battery saver)</string>
+    <string name="rr_mode_120">120 Hz (always smooth)</string>
+    <string name="display_pocket_mode_title">Pocket mode</string>
+    <string name="display_pocket_mode_summary">Put screen back to sleep when proximity sensor is covered on wake</string>
     <string name="privacy_dns_title">Private DNS preset</string>
     <string name="privacy_dns_off">Off</string>
     <string name="privacy_dns_auto">Automatic</string>
