@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="lineageparts_title">AmethystOS Extras</string>
+    <string name="privacy_settings_category" translatable="false">AmethystOS</string>
+    <string name="egg_title" translatable="false">AmethystOS Easter Egg</string>
+</resources>
