@@ -44,6 +44,8 @@
     <string name="rr_mode_120">120 Hz (always smooth)</string>
     <string name="display_pocket_mode_title">Pocket mode</string>
     <string name="display_pocket_mode_summary">Put screen back to sleep when proximity sensor is covered on wake</string>
+    <string name="privacy_usb_lock_title">Restrict USB data when locked</string>
+    <string name="privacy_usb_lock_summary">Switch USB to charging-only while screen is locked</string>
     <string name="privacy_dns_title">Private DNS preset</string>
     <string name="privacy_dns_off">Off</string>
     <string name="privacy_dns_auto">Automatic</string>

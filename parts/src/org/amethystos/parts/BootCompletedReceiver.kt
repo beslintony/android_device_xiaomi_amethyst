@@ -20,6 +20,9 @@ class BootCompletedReceiver : BroadcastReceiver() {
             if (PocketModeService.isEnabled(context)) {
                 context.startService(Intent(context, PocketModeService::class.java))
             }
+            if (UsbLockService.isEnabled(context)) {
+                context.startService(Intent(context, UsbLockService::class.java))
+            }
         }
     }
 }

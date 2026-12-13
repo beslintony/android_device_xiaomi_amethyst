@@ -77,6 +77,12 @@
             android:summary="@string/display_pocket_mode_summary"
             android:defaultValue="false" />
 
+        <SwitchPreferenceCompat
+            android:key="amethyst_privacy_usb_lock"
+            android:title="@string/privacy_usb_lock_title"
+            android:summary="@string/privacy_usb_lock_summary"
+            android:defaultValue="false" />
+
         <ListPreference
             android:key="amethyst_privacy_dns"
             android:title="@string/privacy_dns_title"

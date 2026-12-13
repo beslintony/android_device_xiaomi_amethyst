@@ -88,6 +88,16 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
             true
         }
 
+        val usbLockPref = findPreference<SwitchPreferenceCompat>("amethyst_privacy_usb_lock")
+        usbLockPref?.isChecked = UsbLockService.isEnabled(requireContext())
+        usbLockPref?.setOnPreferenceChangeListener { _, newValue ->
+            val enabled = newValue as Boolean
+            UsbLockService.setEnabled(requireContext(), enabled)
+            val svc = Intent(requireContext(), UsbLockService::class.java)
+            if (enabled) requireContext().startService(svc) else requireContext().stopService(svc)
+            true
+        }
+
         val dnsPref = findPreference<ListPreference>("amethyst_privacy_dns")
         dnsPref?.value = PrivateDnsHelper.getCurrentPreset(cr)
         dnsPref?.setOnPreferenceChangeListener { _, newValue ->
