@@ -54,6 +54,11 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/category_display_privacy">
+        <Preference
+            android:key="amethyst_display_colors"
+            android:title="@string/display_colors_title"
+            android:summary="@string/display_colors_summary" />
+
         <SwitchPreferenceCompat
             android:key="amethyst_display_dc_dimming"
             android:title="@string/display_dc_dimming_title"

@@ -11,22 +11,28 @@ on property:persist.amethystos.perf_profile=battery
     write /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us 0
     write /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us 0
     write /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us 0
-    # Xiaomi mi_thermald sconfig: 20 = cool / battery-saving thermal envelope
+    # Xiaomi mi_thermald: sconfig 20 (cool/battery) + powersave_mode 1
     write /sys/class/thermal/thermal_message/sconfig 20
+    write /sys/class/thermal/thermal_message/balance_mode 0
+    write /sys/class/thermal/power_save/powersave_mode 1
 
 on property:persist.amethystos.perf_profile=balanced
     write /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us 0
     write /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us 0
     write /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us 0
-    # Xiaomi mi_thermald sconfig: 0 = stock balanced thermal envelope
+    # Xiaomi mi_thermald: sconfig 0 (stock balanced) + balance_mode 1
     write /sys/class/thermal/thermal_message/sconfig 0
+    write /sys/class/thermal/thermal_message/balance_mode 1
+    write /sys/class/thermal/power_save/powersave_mode 0
 
 on property:persist.amethystos.perf_profile=performance
     write /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us 500
     write /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us 3000
     write /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us 3000
-    # Xiaomi mi_thermald sconfig: 9 = sustained gaming/heavy thermal envelope
+    # Xiaomi mi_thermald: sconfig 9 (sustained gaming/heavy)
     write /sys/class/thermal/thermal_message/sconfig 9
+    write /sys/class/thermal/thermal_message/balance_mode 0
+    write /sys/class/thermal/power_save/powersave_mode 0
 
 # Per-app automatic thermal profile hooks (driven by ThermalProfileHelper)
 on property:persist.amethystos.thermal_sconfig=0

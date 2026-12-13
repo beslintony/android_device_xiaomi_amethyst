@@ -33,6 +33,8 @@
     <string name="audio_guard_disable_warning">Don\'t warn again</string>
 
     <string name="category_display_privacy">Display &amp; privacy</string>
+    <string name="display_colors_title">Display color profile</string>
+    <string name="display_colors_summary">Switch between Vivid, Original, Display P3, and sRGB gamuts</string>
     <string name="display_dc_dimming_title">Anti-flicker (DC dimming)</string>
     <string name="display_dc_dimming_summary">Reduce low-brightness OLED PWM flicker (hardware permitting)</string>
     <string name="display_per_app_rr_title">Smart 60/120 Hz per-app rules</string>

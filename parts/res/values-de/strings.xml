@@ -33,6 +33,8 @@
     <string name="audio_guard_disable_warning">Nicht mehr warnen</string>
 
     <string name="category_display_privacy">Display &amp; Datenschutz</string>
+    <string name="display_colors_title">Display-Farbprofil</string>
+    <string name="display_colors_summary">Zwischen Lebendig, Original, Display P3 und sRGB wechseln</string>
     <string name="display_dc_dimming_title">Anti-Flimmern (DC-Dimming)</string>
     <string name="display_dc_dimming_summary">OLED-PWM-Flimmern bei niedriger Helligkeit reduzieren</string>
     <string name="display_per_app_rr_title">Smarte 60/120-Hz-App-Regeln</string>

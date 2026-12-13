@@ -64,6 +64,8 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
 
         val cr = requireContext().contentResolver
 
+        bindAction("amethyst_display_colors", Intent(Settings.ACTION_DISPLAY_SETTINGS))
+
         val dcPref = findPreference<SwitchPreferenceCompat>("amethyst_display_dc_dimming")
         dcPref?.isChecked = SystemProperties.getBoolean("persist.amethystos.dc_dimming", false)
         dcPref?.setOnPreferenceChangeListener { _, newValue ->

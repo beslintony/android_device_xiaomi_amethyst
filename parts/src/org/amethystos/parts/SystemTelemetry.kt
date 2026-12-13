@@ -52,7 +52,11 @@ object SystemTelemetry {
             else -> "Custom ($thermalSconfig)"
         }
 
-        return "CPU: $cpu\nGPU load: $gpu • Thermal: $thermalLabel\nBattery: $pct • $batteryTemp • $voltage • Health: $health"
+        val dynamicFps = readInt("/sys/class/mi_display/disp-DSI-0/dynamic_fps")
+            ?.let { "${it} Hz" }
+            ?: "n/a"
+
+        return "CPU: $cpu\nGPU: $gpu • Panel: $dynamicFps • Thermal: $thermalLabel\nBattery: $pct • $batteryTemp • $voltage • Health: $health"
     }
 
     private fun readInt(path: String): Int? =
