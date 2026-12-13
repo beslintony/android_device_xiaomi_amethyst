@@ -1,24 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources>
-    <!-- Expose physical auxiliary lenses (Ultrawide / Macro) while hiding duplicate logical wrappers -->
+    <!-- Expose physical auxiliary lenses (IMX355 Ultrawide / OV02B10 Macro) while hiding duplicate logical wrappers -->
     <bool name="config_enableAuxCameras">true</bool>
     <bool name="config_ignoreLogicalAuxCameras">true</bool>
 
-    <!-- Allow full-resolution captures where the HP3 / Camera2 HAL exposes high-res streams -->
+    <!-- Allow full-resolution captures where the S5KHP3 / Camera2 HAL exposes high-res streams -->
     <bool name="config_enableHighResolution">true</bool>
 
     <string-array name="config_additionalVideoConfigurations" translatable="false">
-        <!-- Main rear camera (200 MP HP3 OIS): 1080p 24/30/60 and 4K 24/30/60 -->
+        <!-- Camera 0: Samsung ISOCELL HP3 200 MP Main (OIS, In-Sensor Zoom) -->
+        <item>0</item>
+        <item>hd</item>
+        <item>60|120</item>
         <item>0</item>
         <item>fhd</item>
         <item>24|30|60</item>
         <item>0</item>
         <item>uhd</item>
         <item>24|30|60</item>
-        <!-- Front camera (20 MP): 1080p 30/60 -->
+        <!-- Camera 1: 20 MP Front -->
         <item>1</item>
         <item>fhd</item>
         <item>30|60</item>
+        <!-- Camera 2: Sony IMX355 8 MP Ultrawide -->
+        <item>2</item>
+        <item>fhd</item>
+        <item>30</item>
     </string-array>
 </resources>

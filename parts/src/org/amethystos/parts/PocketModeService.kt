@@ -81,8 +81,10 @@ class PocketModeService : Service() {
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
         }
         activeListener = listener
-        sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_FASTEST)
-        handler.postDelayed({ clearSensorListener() }, 600L)
+        // amethyst uses Xiaomi's virtual ultrasound proximity HAL (sensors.ultrasoundproximity.so):
+        // SENSOR_DELAY_UI avoids DSP power spikes and 900 ms gives the ultrasound emitter time to settle.
+        sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
+        handler.postDelayed({ clearSensorListener() }, 900L)
     }
 
     private fun clearSensorListener() {

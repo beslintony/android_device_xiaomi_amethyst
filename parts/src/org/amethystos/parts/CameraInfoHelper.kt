@@ -30,27 +30,38 @@ object CameraInfoHelper {
                 else -> "Ext"
             }
             val pixelArray = chars.get(CameraCharacteristics.SENSOR_INFO_PIXEL_ARRAY_SIZE)
-            val mp = if (pixelArray != null) {
-                val rawMp = (pixelArray.width.toDouble() * pixelArray.height.toDouble()) / 1_000_000.0
-                if (rawMp >= 10.0) "${rawMp.roundToInt()} MP" else String.format("%.1f MP", rawMp)
+            val rawMp = if (pixelArray != null) {
+                (pixelArray.width.toDouble() * pixelArray.height.toDouble()) / 1_000_000.0
             } else {
-                "? MP"
+                0.0
+            }
+            val mp = when {
+                rawMp >= 10.0 -> "${rawMp.roundToInt()} MP"
+                rawMp > 0.0 -> String.format("%.1f MP", rawMp)
+                else -> "? MP"
             }
             val aperture = chars.get(CameraCharacteristics.LENS_INFO_AVAILABLE_APERTURES)
                 ?.firstOrNull()
                 ?.let { String.format("f/%.1f", it) }
-            val focal = chars.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)
-                ?.firstOrNull()
-                ?.let { String.format("%.1fmm", it) }
+            val focalVal = chars.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)?.firstOrNull()
+            val focal = focalVal?.let { String.format("%.1fmm", it) }
             val caps = chars.get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES) ?: IntArray(0)
             val flags = mutableListOf<String>()
             if (CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_RAW in caps) flags.add("RAW")
             val oisModes = chars.get(CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION) ?: IntArray(0)
             if (CameraCharacteristics.LENS_OPTICAL_STABILIZATION_MODE_ON in oisModes) flags.add("OIS")
 
+            val role = when {
+                facing == "Front" -> "Front"
+                id == "0" -> "Main"
+                focalVal != null && focalVal < 2.5f -> "Ultrawide"
+                focalVal != null && focalVal >= 6.0f -> "Telephoto"
+                rawMp in 0.1..4.5 -> "Macro"
+                else -> facing
+            }
             val details = listOfNotNull(mp, aperture, focal, flags.takeIf { it.isNotEmpty() }?.joinToString("/"))
                 .joinToString(" · ")
-            lines.add("ID $id ($facing): $details")
+            lines.add("ID $id ($role): $details")
         }
         return if (lines.isEmpty()) "No readable sensors" else lines.joinToString("\n")
     }
