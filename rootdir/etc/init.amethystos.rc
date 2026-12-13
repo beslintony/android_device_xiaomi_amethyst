@@ -7,6 +7,16 @@
 # Battery, Balanced, and Performance profiles.
 #
 
+# Start from a known-cool Balanced state on every boot. The persisted profile
+# is re-applied later by BootCompletedReceiver/PerformanceProfileManager.
+on boot
+    write /sys/class/thermal/thermal_message/sconfig 0
+    write /sys/class/thermal/thermal_message/balance_mode 1
+    write /sys/class/thermal/power_save/powersave_mode 0
+    write /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us 0
+    write /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us 0
+    write /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us 0
+
 on property:persist.amethystos.perf_profile=battery
     write /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us 0
     write /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us 0

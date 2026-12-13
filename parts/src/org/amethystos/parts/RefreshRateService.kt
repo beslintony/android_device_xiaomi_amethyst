@@ -103,7 +103,7 @@ class RefreshRateService : Service() {
     private fun applyGlobalProfileRefreshRate() {
         when (PerformanceProfileManager.getCurrentProfile()) {
             PerformanceProfileManager.PROFILE_BATTERY -> applyRefreshBounds(0.0f, 60.0f)
-            PerformanceProfileManager.PROFILE_PERFORMANCE -> applyRefreshBounds(120.0f, 120.0f)
+            PerformanceProfileManager.PROFILE_PERFORMANCE -> applyRefreshBounds(0.0f, 120.0f)
             else -> applyRefreshBounds(0.0f, 120.0f)
         }
     }

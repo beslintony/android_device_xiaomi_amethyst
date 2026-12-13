@@ -223,6 +223,13 @@ PRODUCT_PACKAGES += \
     init.amethystos.rc \
     init.target.rc
 
+# Recovery charger/PD discovery support. ADSP kernel modules are staged in
+# vendor_boot through BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD.
+# The recovery variant pulls in libjson and the QMI libraries transitively;
+# normal vendor variants are already provided by amethyst-vendor.mk.
+PRODUCT_PACKAGES += \
+    pd-mapper.recovery
+
 PRODUCT_PACKAGES += \
     init.class_main.sh \
     init.kernel.post_boot-memory.sh \
@@ -308,7 +315,8 @@ PRODUCT_PACKAGES += \
     android.hardware.power-service.lineage-libperfmgr
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/power/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
+    $(LOCAL_PATH)/configs/power/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json \
+    $(LOCAL_PATH)/configs/power/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
 
 # Double tap to wake stays on the Xiaomi touch node, see power/power-mode.cpp.
 $(call soong_config_set,power_libperfmgr,mode_extension_lib,//$(LOCAL_PATH):libpowermode-ext-amethyst)
@@ -488,6 +496,10 @@ $(call inherit-product-if-exists, hardware/dolby/dolby.mk)
 
 # Optional ViPER4AndroidFX
 $(call inherit-product-if-exists, packages/apps/ViPER4AndroidFX/config.mk)
+
+# Recovery ADSP / PD-mapper mountpoint
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/etc/firmware_mnt.keep:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware_mnt/.keep
 
 # Built-in MindTheGapps (cinnamonbun / Android 17) + Google core Material You apps
 $(call inherit-product-if-exists, vendor/gapps/arm64/arm64-vendor.mk)

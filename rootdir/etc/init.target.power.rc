@@ -2,4 +2,30 @@
 # applying hints once vendor.powerhal.init is 1. Nothing else in this device
 # sets it, so without this the HAL would come up and stay idle.
 on late-init
+    chown system system /sys/devices/system/cpu/cpufreq/policy0/walt/adaptive_high_freq
+    chown system system /sys/devices/system/cpu/cpufreq/policy4/walt/adaptive_high_freq
+    chown system system /sys/devices/system/cpu/cpufreq/policy7/walt/adaptive_high_freq
+    chown system system /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy0/walt/adaptive_high_freq
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy4/walt/adaptive_high_freq
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy7/walt/adaptive_high_freq
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us
     setprop vendor.powerhal.init 1
+
+on property:sys.boot_completed=1
+    chown system system /sys/devices/system/cpu/cpufreq/policy0/walt/adaptive_high_freq
+    chown system system /sys/devices/system/cpu/cpufreq/policy4/walt/adaptive_high_freq
+    chown system system /sys/devices/system/cpu/cpufreq/policy7/walt/adaptive_high_freq
+    chown system system /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us
+    chown system system /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy0/walt/adaptive_high_freq
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy4/walt/adaptive_high_freq
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy7/walt/adaptive_high_freq
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us
+    chmod 0664 /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us

@@ -124,6 +124,20 @@ BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(patsubst %,$(RAMDISK_MODULES_PATH)
 BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD  := $(patsubst %,$(RAMDISK_MODULES_PATH)/%,$(shell cat $(RAMDISK_MODULES_PATH)/modules.load.recovery))
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES_BLOCKLIST_FILE := $(RAMDISK_MODULES_PATH)/modules.blocklist
 
+# Recovery fuel-gauge support. These vendor_dlkm modules are not mounted in
+# recovery, so stage them into vendor_boot and load them only in recovery mode.
+ADSP_RECOVERY_MODULES := \
+    q6_pdr_dlkm.ko \
+    q6_notifier_dlkm.ko \
+    snd_event_dlkm.ko \
+    gpr_dlkm.ko \
+    spf_core_dlkm.ko \
+    adsp_loader_dlkm.ko
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES += \
+    $(foreach m,$(ADSP_RECOVERY_MODULES),$(DLKM_MODULES_PATH)/$(m))
+BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD += \
+    $(foreach m,$(ADSP_RECOVERY_MODULES),$(DLKM_MODULES_PATH)/$(m))
+
 # Partitions
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
 BOARD_DTBOIMG_PARTITION_SIZE := 25165824

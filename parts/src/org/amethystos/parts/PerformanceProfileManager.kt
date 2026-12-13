@@ -35,7 +35,7 @@ object PerformanceProfileManager {
      * Re-applies WALT/mi_thermald system properties at boot without overriding
      * the user's explicit display refresh rate preference.
      */
-    fun restoreBootProfile() {
+    fun restoreBootProfile(context: Context) {
         val normalized = getCurrentProfile()
         // Force a property-change edge so init.amethystos.rc always applies WALT + mi_thermald after reboot
         runCatching {
@@ -43,6 +43,17 @@ object PerformanceProfileManager {
             SystemProperties.set(PROP_PERF_PROFILE, normalized)
         }
         ThermalProfileHelper.restoreGlobalDefault()
+
+        // One-time migration: clear the old 0.6.0 Performance profile's pinned
+        // 120 Hz floor after OTA without overriding future user choices.
+        val prefs = context.getSharedPreferences("amethyst_migrations", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean("min_refresh_floor_v1", false)) {
+            val cr = context.contentResolver
+            if (Settings.System.getFloat(cr, "min_refresh_rate", 0.0f) >= 120.0f) {
+                Settings.System.putFloat(cr, "min_refresh_rate", 0.0f)
+            }
+            prefs.edit().putBoolean("min_refresh_floor_v1", true).apply()
+        }
     }
 
     fun applyProfile(context: Context, profile: String) {
@@ -69,7 +80,8 @@ object PerformanceProfileManager {
             }
             PROFILE_PERFORMANCE -> {
                 Settings.System.putFloat(cr, "peak_refresh_rate", 120.0f)
-                Settings.System.putFloat(cr, "min_refresh_rate", 120.0f)
+                // Keep 120 Hz on interaction, but let SurfaceFlinger idle down to 60 Hz.
+                Settings.System.putFloat(cr, "min_refresh_rate", 0.0f)
                 runCatching { pm?.setPowerSaveModeEnabled(false) }
             }
         }

@@ -10,6 +10,8 @@ allow hal_power_default sysfs_touch_hostprocess:file rw_file_perms;
 # policy already covers /sys/devices/system/cpu and the cgroups; these are
 # device specific.
 allow hal_power_default vendor_sysfs_msm_perf:file rw_file_perms;
+allow hal_power_default sysfs_devices_system_cpu:dir r_dir_perms;
+allow hal_power_default sysfs_devices_system_cpu:file rw_file_perms;
 allow hal_power_default vendor_latency_device:chr_file rw_file_perms;
 
 # GPU floor: /sys/class/kgsl/kgsl-3d0/min_pwrlevel, reached through a symlink.

@@ -2,6 +2,7 @@ type vendor_hal_fingerprint_service_xiaomi, hal_service_type, protected_service,
 
 add_service(hal_fingerprint_default, vendor_hal_fingerprint_service_xiaomi)
 hal_client_domain(hal_fingerprint_default, hal_power)
+hal_client_domain(hal_fingerprint_default, vendor_hal_perf)
 hal_server_domain(hal_fingerprint_default, hal_fingerprint)
 
 binder_call(hal_fingerprint_default, system_server)

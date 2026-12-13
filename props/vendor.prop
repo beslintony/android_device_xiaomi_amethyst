@@ -192,6 +192,11 @@ vendor.media.target_variant=_volcano_v0
 vendor.netflix.bsp_rev=Q7635-39449-1
 
 # Power (libperfmgr / ADPF owns touch/launch hints; keep interaction boost short)
+ro.vendor.extension_library=libqti-perfd-client.so
+# Goodix's perf shim needs the API version, but QTI scroll boosts stay off so
+# libperfmgr/ADPF remains the only framework hint owner.
+ro.vendor.perf-hal.ver=3.0
+ro.vendor.perf.scroll_opt=0
 vendor.powerhal.interaction.min=120
 vendor.powerhal.interaction.max=600
 vendor.powerhal.interaction.offset=0

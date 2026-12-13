@@ -90,6 +90,11 @@ class DisplaySubFragment : BaseAmethystPreferenceFragment() {
         perAppRrPref?.setOnPreferenceChangeListener { _, newValue ->
             val enabled = newValue as Boolean
             PerAppRefreshStore.setEnabled(ctx, enabled)
+            if (!enabled) {
+                // Clear the last per-app bounds before the service is torn down;
+                // otherwise a previous 120 Hz override survives the toggle.
+                PerformanceProfileManager.applyProfile(ctx, PerformanceProfileManager.getCurrentProfile())
+            }
             val svc = Intent(ctx, RefreshRateService::class.java)
             if (enabled || GameModeHelper.isEnabled(ctx)) ctx.startService(svc) else ctx.stopService(svc)
             true

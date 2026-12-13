@@ -35,7 +35,39 @@ on property:ro.boot.usbcontroller=*
     write /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode peripheral
     wait /sys/class/udc/${ro.boot.usbcontroller} 1
 
-on fs
+# Charger-PD discovery service, started explicitly in on boot below.
+service vendor.pd_mapper /system/bin/pd-mapper
+    class core
+    user root
+    group root
+    seclabel u:r:recovery:s0
+    disabled
+
+on boot
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+    write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
+
+    # Mount active modem slot on /firmware (in ueventd's firmware_directories)
+    # and /vendor/firmware_mnt (build-time mountpoint for pd-mapper's adspr.jsn)
+    # without any bind mount that could block sideload unmount.
+    mkdir /firmware 0755
+    wait /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} 10
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro shortname=lower,uid=0,gid=0,dmask=0227,fmask=0337,context=u:object_r:firmware_file:s0
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /vendor/firmware_mnt ro shortname=lower,uid=0,gid=0,dmask=0227,fmask=0337,context=u:object_r:firmware_file:s0
+    start vendor.pd_mapper
+    wait /firmware/image/adsp.mdt 10
+    wait /sys/kernel/boot_adsp/boot 10
+    write /sys/kernel/boot_adsp/boot 1
+
+    # Wait for ADSP pmic_glink fuel gauge, then stop pd-mapper; once init reaps
+    # it (init.svc.vendor.pd_mapper=stopped), unmount both mountpoints cleanly
+    # so sideload/OTA never fails with EBUSY.
+    wait /sys/class/power_supply/battery/capacity 15
+    stop vendor.pd_mapper
+
+on property:init.svc.vendor.pd_mapper=stopped
+    umount /vendor/firmware_mnt
+    umount /firmware
+
 # END Recovery_StabilityEnhance

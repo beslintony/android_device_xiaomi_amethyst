@@ -1,0 +1,34 @@
+{
+  "Profiles": [
+    {
+      "Name": "SCHED_QOS_SENSITIVE_STANDARD",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "foreground" } }
+      ]
+    },
+    {
+      "Name": "SCHED_QOS_SENSITIVE_EXTREME",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "top-app" } }
+      ]
+    },
+    {
+      "Name": "SCHED_QOS_NONE",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "system" } }
+      ]
+    },
+    {
+      "Name": "PreferIdleSet",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "system" } }
+      ]
+    },
+    {
+      "Name": "PreferHighCapSet",
+      "Actions": [
+        { "Name": "JoinCgroup", "Params": { "Controller": "cpuset", "Path": "top-app" } }
+      ]
+    }
+  ]
+}

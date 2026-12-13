@@ -202,7 +202,7 @@ private:
   std::atomic<int> mCleanupGeneration{0};
   std::atomic<int> mShieldGeneration{0};
 
-  int mLastHbmValue;
+  std::atomic<int> mLastHbmValue{-1};
   std::mutex mHbmMutex;
 
   void startFodPressThread() {
