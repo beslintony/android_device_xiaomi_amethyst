@@ -113,7 +113,6 @@ debug.sf.earlyGl.sf.duration=10500000
 debug.sf.enable_gl_backpressure=0
 debug.sf.enable_transaction_tracing=false
 # Route only WFD virtual displays to HWC like HyperOS; keep screen recorder on GPU.
-vendor.display.vds_allow_hwc=1
 debug.sf.enable_hwc_vds=0
 debug.sf.late.app.duration=13666666
 debug.sf.late.sf.duration=10500000
