@@ -78,6 +78,7 @@
     <string name="about_build_title">LineageOS-Basis</string>
     <string name="about_build_date_title">Build-Datum</string>
     <string name="about_kernel_title">Kernel</string>
+    <string name="about_hardware_title">Hardware &amp; Sensoren</string>
     <string name="about_updater_title">Systemupdates</string>
     <string name="about_updater_summary">Nach signierten AmethystOS-OTA-Releases suchen</string>
 

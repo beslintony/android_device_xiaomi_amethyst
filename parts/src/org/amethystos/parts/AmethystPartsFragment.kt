@@ -156,6 +156,8 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("amethyst_about_build_date")?.summary =
             SystemProperties.get("ro.build.date", "Unknown")
         findPreference<Preference>("amethyst_about_kernel")?.summary = readKernelVersion()
+        findPreference<Preference>("amethyst_about_hardware")?.summary =
+            HardwareInfoHelper.readSummary(requireContext())
         bindPackageLauncher("amethyst_about_updater", "org.lineageos.updater")
     }
 

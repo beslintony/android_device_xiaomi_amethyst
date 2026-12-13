@@ -94,6 +94,7 @@
     <string name="about_build_title">LineageOS base</string>
     <string name="about_build_date_title">Build date</string>
     <string name="about_kernel_title">Kernel</string>
+    <string name="about_hardware_title">Hardware &amp; sensors</string>
     <string name="about_updater_title">System updates</string>
     <string name="about_updater_summary">Check for signed AmethystOS OTA releases</string>
 

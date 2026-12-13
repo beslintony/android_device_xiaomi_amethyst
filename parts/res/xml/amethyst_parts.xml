@@ -152,6 +152,10 @@
             android:title="@string/about_kernel_title"
             android:selectable="false" />
         <Preference
+            android:key="amethyst_about_hardware"
+            android:title="@string/about_hardware_title"
+            android:selectable="false" />
+        <Preference
             android:key="amethyst_about_updater"
             android:title="@string/about_updater_title"
             android:summary="@string/about_updater_summary" />
