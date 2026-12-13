@@ -108,6 +108,15 @@
     <!-- Calm Amethyst modern round adaptive icons system-wide -->
     <bool name="config_useRoundIcon">true</bool>
 
+    <!-- Calm Amethyst default Monet/Material You theme seed (replaces LineageOS #63a3ad teal) -->
+    <string-array name="theming_defaults" translatable="false">
+        <item>*|TONAL_SPOT|#6D3BD1</item>
+    </string-array>
+
+    <!-- Default Google Dialer & Google Messages for upgrade/system-dialer role resolution -->
+    <string name="config_defaultDialer" translatable="false">com.google.android.dialer</string>
+    <string name="config_defaultSms" translatable="false">com.google.android.apps.messaging</string>
+
     <!-- Screen brightness used to dim the screen while dozing in a very low power state.
          May be less than the minimum allowed brightness setting
          that can be set by the user. -->

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:title="@string/category_hardware">
+        <Preference
+            android:key="amethyst_camera_sensors"
+            android:title="@string/camera_sensors_title"
+            android:selectable="false" />
+
+        <Preference
+            android:key="amethyst_about_hardware"
+            android:title="@string/about_hardware_title"
+            android:selectable="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

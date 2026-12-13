@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:title="@string/category_audio">
+        <Preference
+            android:key="amethyst_audio_active_output"
+            android:title="@string/audio_active_output_title"
+            android:selectable="false" />
+
+        <SwitchPreferenceCompat
+            android:key="amethyst_audio_safe_routing"
+            android:title="@string/audio_safe_routing_title"
+            android:summary="@string/audio_safe_routing_summary"
+            android:defaultValue="true" />
+
+        <Preference
+            android:key="amethyst_audio_dolby"
+            android:title="@string/audio_dolby_title"
+            android:summary="@string/audio_dolby_summary" />
+
+        <Preference
+            android:key="amethyst_audio_viper"
+            android:title="@string/audio_viper_title"
+            android:summary="@string/audio_viper_summary" />
+    </PreferenceCategory>
+</PreferenceScreen>

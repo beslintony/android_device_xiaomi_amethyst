@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:title="@string/category_display">
+        <SwitchPreferenceCompat
+            android:key="amethyst_display_dc_dimming"
+            android:title="@string/display_dc_dimming_title"
+            android:summary="@string/display_dc_dimming_summary"
+            android:defaultValue="false" />
+
+        <SwitchPreferenceCompat
+            android:key="amethyst_display_per_app_rr"
+            android:title="@string/display_per_app_rr_title"
+            android:summary="@string/display_per_app_rr_summary"
+            android:defaultValue="false" />
+
+        <Preference
+            android:key="amethyst_display_per_app_rr_picker"
+            android:title="@string/display_per_app_rr_picker_title"
+            android:summary="@string/display_per_app_rr_picker_summary" />
+
+        <Preference
+            android:key="amethyst_display_colors"
+            android:title="@string/display_colors_title"
+            android:summary="@string/display_colors_summary">
+            <intent android:action="android.settings.DISPLAY_SETTINGS" />
+        </Preference>
+    </PreferenceCategory>
+</PreferenceScreen>

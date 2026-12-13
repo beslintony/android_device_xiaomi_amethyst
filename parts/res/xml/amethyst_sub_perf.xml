@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:title="@string/category_performance">
+        <ListPreference
+            android:key="amethyst_perf_profile"
+            android:title="@string/perf_profile_title"
+            android:entries="@array/perf_profile_entries"
+            android:entryValues="@array/perf_profile_values"
+            android:defaultValue="balanced"
+            android:summary="%s" />
+
+        <SwitchPreferenceCompat
+            android:key="amethyst_perf_game_mode"
+            android:title="@string/perf_game_mode_title"
+            android:summary="@string/perf_game_mode_summary"
+            android:defaultValue="false" />
+
+        <Preference
+            android:key="amethyst_perf_reset"
+            android:title="@string/perf_reset_title"
+            android:summary="@string/perf_reset_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/category_telemetry">
+        <Preference
+            android:key="amethyst_perf_telemetry"
+            android:title="@string/perf_telemetry_title"
+            android:selectable="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

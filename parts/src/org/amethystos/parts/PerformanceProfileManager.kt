@@ -31,6 +31,16 @@ object PerformanceProfileManager {
             else -> PROFILE_BATTERY
         }
 
+    /**
+     * Re-applies WALT/mi_thermald system properties at boot without overriding
+     * the user's explicit display refresh rate preference.
+     */
+    fun restoreBootProfile() {
+        val normalized = getCurrentProfile()
+        runCatching { SystemProperties.set(PROP_PERF_PROFILE, normalized) }
+        ThermalProfileHelper.restoreGlobalDefault()
+    }
+
     fun applyProfile(context: Context, profile: String) {
         val normalized = when (profile) {
             PROFILE_BATTERY, PROFILE_PERFORMANCE -> profile

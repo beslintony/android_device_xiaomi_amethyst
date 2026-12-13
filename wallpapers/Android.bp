@@ -5,6 +5,7 @@
 
 android_app {
     name: "AmethystWallpapers",
+    overrides: ["Backgrounds"],
     product_specific: true,
     sdk_version: "current",
     use_embedded_native_libs: false,

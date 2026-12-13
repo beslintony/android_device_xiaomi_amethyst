@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Calm Amethyst header card palette (replaces LineageOS #167C80 teal) -->
+    <color name="brand_primary">#6D3BD1</color>
+    <color name="brand_pattern">#9E7BFF</color>
+    <color name="on_brand_surface">#FFFFFF</color>
+    <color name="brand_sheen">#EADDFF</color>
+
+    <string name="menu_downloads_url" translatable="false">https://github.com/beslintony/amethystos/releases</string>
+</resources>

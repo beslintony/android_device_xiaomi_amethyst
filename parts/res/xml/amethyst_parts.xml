@@ -5,132 +5,53 @@
 -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <Preference
-        android:key="amethyst_hero_card"
-        android:layout="@layout/amethyst_hero_card"
-        android:selectable="false" />
+    <com.android.settingslib.widget.TopIntroPreference
+        android:key="amethyst_top_intro"
+        android:title="@string/amethyst_parts_intro" />
 
-    <PreferenceCategory android:title="@string/category_performance">
-        <ListPreference
-            android:key="amethyst_perf_profile"
-            android:title="@string/perf_profile_title"
-            android:entries="@array/perf_profile_entries"
-            android:entryValues="@array/perf_profile_values"
-            android:defaultValue="balanced"
-            android:summary="%s" />
-
-        <SwitchPreferenceCompat
-            android:key="amethyst_perf_game_mode"
-            android:title="@string/perf_game_mode_title"
-            android:summary="@string/perf_game_mode_summary"
-            android:defaultValue="false" />
+    <PreferenceCategory android:title="@string/category_hub_controls">
+        <Preference
+            android:key="nav_perf"
+            android:icon="@drawable/ic_tile_perf"
+            android:title="@string/category_performance"
+            android:summary="@string/perf_profile_balanced" />
 
         <Preference
-            android:key="amethyst_perf_reset"
-            android:title="@string/perf_reset_title"
-            android:summary="@string/perf_reset_summary" />
+            android:key="nav_display"
+            android:icon="@drawable/ic_tile_reading"
+            android:title="@string/category_display"
+            android:summary="@string/nav_display_summary" />
+
+        <Preference
+            android:key="nav_audio"
+            android:icon="@drawable/ic_tile_audio"
+            android:title="@string/category_audio"
+            android:summary="@string/nav_audio_summary" />
+
+        <Preference
+            android:key="nav_privacy"
+            android:icon="@drawable/ic_amethyst_glyph"
+            android:title="@string/category_privacy"
+            android:summary="@string/nav_privacy_summary" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/category_audio">
+    <PreferenceCategory android:title="@string/category_hub_device">
         <Preference
-            android:key="amethyst_audio_active_output"
-            android:title="@string/audio_active_output_title"
-            android:selectable="false" />
-
-        <SwitchPreferenceCompat
-            android:key="amethyst_audio_safe_routing"
-            android:title="@string/audio_safe_routing_title"
-            android:summary="@string/audio_safe_routing_summary"
-            android:defaultValue="true" />
+            android:key="nav_hardware"
+            android:icon="@drawable/ic_tile_camera"
+            android:title="@string/category_hardware"
+            android:summary="@string/nav_hardware_summary" />
 
         <Preference
-            android:key="amethyst_audio_dolby"
-            android:title="@string/audio_dolby_title"
-            android:summary="@string/audio_dolby_summary" />
+            android:key="nav_desk"
+            android:icon="@drawable/ic_tile_desk"
+            android:title="@string/category_desk"
+            android:summary="@string/nav_desk_summary" />
 
         <Preference
-            android:key="amethyst_audio_viper"
-            android:title="@string/audio_viper_title"
-            android:summary="@string/audio_viper_summary" />
-    </PreferenceCategory>
-
-    <PreferenceCategory android:title="@string/category_display_privacy">
-        <SwitchPreferenceCompat
-            android:key="amethyst_display_dc_dimming"
-            android:title="@string/display_dc_dimming_title"
-            android:summary="@string/display_dc_dimming_summary"
-            android:defaultValue="false" />
-
-        <SwitchPreferenceCompat
-            android:key="amethyst_display_per_app_rr"
-            android:title="@string/display_per_app_rr_title"
-            android:summary="@string/display_per_app_rr_summary"
-            android:defaultValue="false" />
-
-        <Preference
-            android:key="amethyst_display_per_app_rr_picker"
-            android:title="@string/display_per_app_rr_picker_title"
-            android:summary="@string/display_per_app_rr_picker_summary" />
-
-        <SwitchPreferenceCompat
-            android:key="amethyst_display_pocket_mode"
-            android:title="@string/display_pocket_mode_title"
-            android:summary="@string/display_pocket_mode_summary"
-            android:defaultValue="false" />
-
-        <SwitchPreferenceCompat
-            android:key="amethyst_privacy_usb_lock"
-            android:title="@string/privacy_usb_lock_title"
-            android:summary="@string/privacy_usb_lock_summary"
-            android:defaultValue="false" />
-
-        <ListPreference
-            android:key="amethyst_privacy_dns"
-            android:title="@string/privacy_dns_title"
-            android:entries="@array/privacy_dns_entries"
-            android:entryValues="@array/privacy_dns_values"
-            android:defaultValue="auto"
-            android:summary="%s" />
-    </PreferenceCategory>
-
-    <PreferenceCategory android:title="@string/category_camera">
-        <Preference
-            android:key="amethyst_camera_sensors"
-            android:title="@string/camera_sensors_title"
-            android:selectable="false" />
-
-        <SwitchPreferenceCompat
-            android:key="amethyst_camera_double_tap_power"
-            android:title="@string/camera_double_tap_power_title"
-            android:summary="@string/camera_double_tap_power_summary"
-            android:defaultValue="true" />
-    </PreferenceCategory>
-
-    <PreferenceCategory android:title="@string/category_desk">
-        <SwitchPreferenceCompat
-            android:key="amethyst_desk_windowing"
-            android:title="@string/desk_windowing_title"
-            android:summary="@string/desk_windowing_summary"
-            android:defaultValue="false" />
-
-        <Preference
-            android:key="amethyst_desk_touchpad"
-            android:title="@string/desk_touchpad_title"
-            android:summary="@string/desk_touchpad_summary" />
-    </PreferenceCategory>
-
-    <PreferenceCategory android:title="@string/category_about">
-        <Preference
-            android:key="amethyst_about_hardware"
-            android:title="@string/about_hardware_title"
-            android:selectable="false" />
-        <Preference
-            android:key="amethyst_about_kernel"
-            android:title="@string/about_kernel_title"
-            android:selectable="false" />
-        <Preference
-            android:key="amethyst_about_build_date"
-            android:title="@string/about_build_date_title"
-            android:selectable="false" />
+            android:key="nav_about"
+            android:icon="@drawable/ic_amethyst_glyph"
+            android:title="@string/category_about"
+            android:summary="@string/amethyst_parts_summary" />
     </PreferenceCategory>
 </PreferenceScreen>

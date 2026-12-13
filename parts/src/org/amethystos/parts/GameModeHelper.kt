@@ -11,11 +11,9 @@ import android.content.pm.ApplicationInfo
 
 /**
  * Opt-in Game Mode helper: when a CATEGORY_GAME app enters the foreground,
- * enables Do Not Disturb (priority-only, silencing heads-up distractions) and
- * restores the user's previous DND filter when leaving the game.
- *
- * Works alongside ThermalProfileHelper (sconfig 9) inside the zero-polling
- * RefreshRateService TaskStackListener.
+ * enables Do Not Disturb (alarms-only, silencing notifications) and restores
+ * the user's previous DND filter when leaving the game unless the user changed
+ * DND manually during the session.
  */
 object GameModeHelper {
 
@@ -23,6 +21,7 @@ object GameModeHelper {
     private const val KEY_ENABLED = "enabled"
 
     private var inGameSession = false
+    private var appliedByGameMode = false
     private var previousInterruptionFilter = NotificationManager.INTERRUPTION_FILTER_ALL
 
     fun isEnabled(context: Context): Boolean =
@@ -52,9 +51,11 @@ object GameModeHelper {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         if (isGame && !inGameSession) {
             previousInterruptionFilter = nm.currentInterruptionFilter
+            appliedByGameMode = false
             if (previousInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL) {
                 runCatching {
-                    nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+                    nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
+                    appliedByGameMode = true
                 }
             }
             inGameSession = true
@@ -65,8 +66,14 @@ object GameModeHelper {
 
     fun restoreIfActive(context: Context) {
         if (!inGameSession) return
+        val shouldRestore = appliedByGameMode
         inGameSession = false
+        appliedByGameMode = false
+        if (!shouldRestore) return
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
-        runCatching { nm.setInterruptionFilter(previousInterruptionFilter) }
+        // Only restore if the user didn't manually change DND during gameplay
+        if (nm.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALARMS) {
+            runCatching { nm.setInterruptionFilter(previousInterruptionFilter) }
+        }
     }
 }

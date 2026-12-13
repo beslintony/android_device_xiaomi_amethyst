@@ -488,8 +488,9 @@ $(call inherit-product-if-exists, hardware/dolby/dolby.mk)
 # Optional ViPER4AndroidFX
 $(call inherit-product-if-exists, packages/apps/ViPER4AndroidFX/config.mk)
 
-# Optional MindTheGapps inline (https://gitlab.com/MindTheGapps/vendor_gapps)
+# Built-in MindTheGapps (cinnamonbun / Android 17) + Google core Material You apps
 $(call inherit-product-if-exists, vendor/gapps/arm64/arm64-vendor.mk)
+$(call inherit-product-if-exists, vendor/amethyst-google-apps/amethyst-google-apps.mk)
 
 # Pre-compile core UI apps with speed filter to eliminate post-boot JIT jank
 PRODUCT_DEXPREOPT_SPEED_APPS += \
@@ -503,9 +504,9 @@ PRODUCT_PACKAGES += \
     AmethystParts \
     AmethystWallpapers \
     DeviceAsWebcam \
-    DialerOverlayAmethyst \
     LineagePartsOverlayAmethyst \
     LineagePlatformOverlayAmethyst \
     LineageSettingsProviderOverlayAmethyst \
     SetupWizardOverlayAmethyst \
+    TelecommOverlayAmethyst \
     UpdaterOverlayAmethyst

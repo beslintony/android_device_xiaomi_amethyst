@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Verified via aapt2 dump xmltree on GoogleDialer.apk -->
+    <string name="incall_default_class" translatable="false">com.android.incallui.InCallServiceImpl</string>
+    <string name="dialer_default_class" translatable="false">com.google.android.dialer.extensions.GoogleDialtactsActivity</string>
+</resources>

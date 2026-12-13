@@ -5,21 +5,45 @@
 -->
 <resources>
     <string name="amethyst_parts_title">AmethystOS</string>
-    <string name="amethyst_parts_summary">Performance, audio DSP, per-app Hz, Desk &amp; sensors</string>
-    <string name="amethyst_hero_subtitle">Calm Amethyst · Redmi Note 14 Pro+ 5G</string>
+    <string name="amethyst_parts_summary">Performance, display Hz, audio DSP, privacy, Desk &amp; sensors</string>
+    <string name="amethyst_parts_intro">Hardware tuning, audio enhancements, privacy guards, and Desk controls tailored for Redmi Note 14 Pro+ 5G.</string>
+    <string name="amethyst_parts_keywords">amethyst, performance, thermal, refresh rate, dc dimming, dolby, viper, pocket mode, usb lock, dns, desk, sensors</string>
 
-    <string name="category_performance">Performance &amp; battery</string>
+    <string name="category_hub_controls">Tuning &amp; controls</string>
+    <string name="category_hub_device">Hardware &amp; system</string>
+    <string name="category_telemetry">Live telemetry</string>
+    <string name="category_updates_backup">Updates &amp; backup</string>
+
+    <string name="nav_display_summary">Per-app 60/120 Hz, anti-flicker DC dimming &amp; color gamut</string>
+    <string name="nav_audio_summary">Dolby Atmos, ViPER4Android FX &amp; routing guard</string>
+    <string name="nav_privacy_summary">Pocket mode, USB data lock, Private DNS &amp; camera gesture</string>
+    <string name="nav_hardware_summary">Camera2 sensors, OLED panel, ultrasound, IR &amp; haptics</string>
+    <string name="nav_desk_summary">Desktop windowing, wireless cast &amp; dimmed OLED remote</string>
+    <string name="nav_about_summary_fmt">AmethystOS %1$s · updates, kernel &amp; backup</string>
+
+    <string name="category_performance">Performance &amp; thermals</string>
     <string name="perf_profile_title">Performance profile</string>
     <string name="perf_profile_battery">Battery</string>
     <string name="perf_profile_balanced">Balanced</string>
     <string name="perf_profile_performance">Performance</string>
     <string name="perf_telemetry_title">Live system status</string>
     <string name="perf_game_mode_title">Game Mode (Auto-DND)</string>
-    <string name="perf_game_mode_summary">Silence heads-up notifications automatically while a game is in the foreground</string>
+    <string name="perf_game_mode_summary">Silence notifications automatically (alarms only) while a game is in the foreground</string>
     <string name="perf_reset_title">Reset to Balanced</string>
     <string name="perf_reset_summary">Restore default adaptive 60–120 Hz and WALT tuning</string>
-    <string name="charging_control_title">Charging control</string>
-    <string name="charging_control_summary">80% charge limit and charging schedule (Lineage Health)</string>
+
+    <string name="category_display">Display &amp; refresh rate</string>
+    <string name="display_colors_title">Display color profile</string>
+    <string name="display_colors_summary">Switch between Vivid, Original, Display P3, and sRGB gamuts</string>
+    <string name="display_dc_dimming_title">Anti-flicker (DC dimming)</string>
+    <string name="display_dc_dimming_summary">Reduce low-brightness OLED PWM flicker (hardware permitting)</string>
+    <string name="display_per_app_rr_title">Smart 60/120 Hz per-app rules</string>
+    <string name="display_per_app_rr_summary">Allow video and reading apps to stay at 60 Hz while keeping UI at 120 Hz</string>
+    <string name="display_per_app_rr_picker_title">Configure per-app refresh rate</string>
+    <string name="display_per_app_rr_picker_summary">Choose 60 Hz, 120 Hz, or Auto for individual apps</string>
+    <string name="rr_mode_auto">Auto (follow profile)</string>
+    <string name="rr_mode_60">60 Hz (battery saver)</string>
+    <string name="rr_mode_120">120 Hz (always smooth)</string>
 
     <string name="category_audio">Audio &amp; effects</string>
     <string name="audio_active_output_title">Active output</string>
@@ -35,35 +59,25 @@
     <string name="audio_guard_continue">Open</string>
     <string name="audio_guard_disable_warning">Don\'t warn again</string>
 
-    <string name="category_display_privacy">Display &amp; privacy</string>
-    <string name="display_colors_title">Display color profile</string>
-    <string name="display_colors_summary">Switch between Vivid, Original, Display P3, and sRGB gamuts</string>
-    <string name="display_dc_dimming_title">Anti-flicker (DC dimming)</string>
-    <string name="display_dc_dimming_summary">Reduce low-brightness OLED PWM flicker (hardware permitting)</string>
-    <string name="display_per_app_rr_title">Smart 60/120 Hz per-app rules</string>
-    <string name="display_per_app_rr_summary">Allow video and reading apps to stay at 60 Hz while keeping UI at 120 Hz</string>
-    <string name="display_per_app_rr_picker_title">Configure per-app refresh rate</string>
-    <string name="display_per_app_rr_picker_summary">Choose 60 Hz, 120 Hz, or Auto for individual apps</string>
-    <string name="rr_mode_auto">Auto (follow profile)</string>
-    <string name="rr_mode_60">60 Hz (battery saver)</string>
-    <string name="rr_mode_120">120 Hz (always smooth)</string>
+    <string name="category_privacy">Privacy &amp; gestures</string>
     <string name="display_pocket_mode_title">Pocket mode</string>
     <string name="display_pocket_mode_summary">Put screen back to sleep when proximity sensor is covered on wake</string>
     <string name="privacy_usb_lock_title">Restrict USB data when locked</string>
-    <string name="privacy_usb_lock_summary">Switch USB to charging-only while screen is locked</string>
+    <string name="privacy_usb_lock_summary">Switch USB to charging-only while locked and restore on unlock</string>
     <string name="privacy_dns_title">Private DNS preset</string>
     <string name="privacy_dns_off">Off</string>
     <string name="privacy_dns_auto">Automatic</string>
     <string name="privacy_dns_mullvad">Mullvad DNS (dns.mullvad.net)</string>
     <string name="privacy_dns_quad9">Quad9 (dns.quad9.net)</string>
     <string name="privacy_dns_cloudflare">Cloudflare (one.one.one.one)</string>
-
-    <string name="category_camera">Camera (Aperture)</string>
-    <string name="camera_sensors_title">Detected Camera2 sensors</string>
+    <string name="privacy_dns_custom">Custom (keep current host)</string>
+    <string name="privacy_dns_custom_fmt">Custom (%1$s)</string>
     <string name="camera_double_tap_power_title">Quick-launch camera</string>
     <string name="camera_double_tap_power_summary">Double-press the power button from any screen to open Aperture</string>
-    <string name="camera_open_aperture_title">Open Aperture</string>
-    <string name="camera_open_aperture_summary">Auto-engages Camera thermal envelope (sconfig 12) during 4K capture</string>
+
+    <string name="category_hardware">Hardware &amp; sensors</string>
+    <string name="camera_sensors_title">Detected Camera2 sensors</string>
+    <string name="about_hardware_title">Hardware &amp; sensors</string>
 
     <string name="category_desk">AmethystOS Desk</string>
     <string name="desk_tile_subtitle">Wireless Cast</string>
@@ -76,31 +90,13 @@
     <string name="desk_touchpad_hint">Screen dimmed to save OLED power while casting.\nTap canvas to toggle brightness, or tap Exit Desk below.</string>
     <string name="desk_touchpad_exit">Exit Desk screen</string>
 
-    <string-array name="privacy_dns_entries">
-        <item>@string/privacy_dns_off</item>
-        <item>@string/privacy_dns_auto</item>
-        <item>@string/privacy_dns_mullvad</item>
-        <item>@string/privacy_dns_quad9</item>
-        <item>@string/privacy_dns_cloudflare</item>
-    </string-array>
-
-    <string-array name="privacy_dns_values" translatable="false">
-        <item>off</item>
-        <item>auto</item>
-        <item>dns.mullvad.net</item>
-        <item>dns.quad9.net</item>
-        <item>one.one.one.one</item>
-    </string-array>
-
-    <string name="category_about">About AmethystOS</string>
+    <string name="category_about">About &amp; updates</string>
     <string name="about_version_title">AmethystOS version</string>
-    <string name="about_build_title">LineageOS base</string>
     <string name="about_build_date_title">Build date</string>
     <string name="about_kernel_title">Kernel</string>
-    <string name="about_hardware_title">Hardware &amp; sensors</string>
-    <string name="about_backup_title">Encrypted backup (Seedvault)</string>
-    <string name="about_backup_summary">Back up apps and data before installing OTA updates</string>
-    <string name="about_updater_title">System updates</string>
+    <string name="about_backup_title">Backup &amp; restore</string>
+    <string name="about_backup_summary">Back up apps and data before installing updates</string>
+    <string name="about_updater_title">AmethystOS updates</string>
     <string name="about_updater_summary">Check for signed AmethystOS OTA releases</string>
 
     <string name="camera_tile_label">Camera</string>
@@ -113,6 +109,24 @@
     <string name="reading_tile_label">Reading mode</string>
     <string name="reading_tile_on">Grayscale</string>
     <string name="reading_tile_off">Off</string>
+
+    <string-array name="privacy_dns_entries">
+        <item>@string/privacy_dns_off</item>
+        <item>@string/privacy_dns_auto</item>
+        <item>@string/privacy_dns_mullvad</item>
+        <item>@string/privacy_dns_quad9</item>
+        <item>@string/privacy_dns_cloudflare</item>
+        <item>@string/privacy_dns_custom</item>
+    </string-array>
+
+    <string-array name="privacy_dns_values" translatable="false">
+        <item>off</item>
+        <item>auto</item>
+        <item>dns.mullvad.net</item>
+        <item>dns.quad9.net</item>
+        <item>one.one.one.one</item>
+        <item>custom</item>
+    </string-array>
 
     <string-array name="perf_profile_entries">
         <item>@string/perf_profile_battery</item>

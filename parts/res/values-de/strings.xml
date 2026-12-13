@@ -5,21 +5,45 @@
 -->
 <resources>
     <string name="amethyst_parts_title">AmethystOS</string>
-    <string name="amethyst_parts_summary">Leistung, Audio-DSP, App-Hz, Desk &amp; Sensoren</string>
-    <string name="amethyst_hero_subtitle">Calm Amethyst · Redmi Note 14 Pro+ 5G</string>
+    <string name="amethyst_parts_summary">Leistung, Display-Hz, Audio-DSP, Datenschutz, Desk &amp; Sensoren</string>
+    <string name="amethyst_parts_intro">Hardware-Tuning, Audio-DSP, Datenschutz und Desk-Steuerung für das Redmi Note 14 Pro+ 5G.</string>
+    <string name="amethyst_parts_keywords">amethyst, leistung, temperatur, bildwiederholrate, dc dimming, dolby, viper, taschenmodus, usb, dns, desk, sensoren</string>
 
-    <string name="category_performance">Leistung &amp; Akku</string>
+    <string name="category_hub_controls">Tuning &amp; Steuerung</string>
+    <string name="category_hub_device">Hardware &amp; System</string>
+    <string name="category_telemetry">Live-Telemetrie</string>
+    <string name="category_updates_backup">Updates &amp; Backup</string>
+
+    <string name="nav_display_summary">60/120 Hz pro App, Anti-Flimmern &amp; Farbraum</string>
+    <string name="nav_audio_summary">Dolby Atmos, ViPER4Android FX &amp; Routing-Schutz</string>
+    <string name="nav_privacy_summary">Taschenmodus, USB-Sperre, Privates DNS &amp; Kamera-Geste</string>
+    <string name="nav_hardware_summary">Camera2-Sensoren, OLED-Panel, Ultraschall, IR &amp; Haptik</string>
+    <string name="nav_desk_summary">Desktop-Fenster, kabelloses Display &amp; OLED-Fernbedienung</string>
+    <string name="nav_about_summary_fmt">AmethystOS %1$s · Updates, Kernel &amp; Backup</string>
+
+    <string name="category_performance">Leistung &amp; Temperatur</string>
     <string name="perf_profile_title">Leistungsprofil</string>
     <string name="perf_profile_battery">Akku</string>
     <string name="perf_profile_balanced">Ausgewogen</string>
     <string name="perf_profile_performance">Leistung</string>
     <string name="perf_telemetry_title">Live-Systemstatus</string>
     <string name="perf_game_mode_title">Spielmodus (Auto-Bitte-nicht-stören)</string>
-    <string name="perf_game_mode_summary">Pop-up-Benachrichtigungen während Spielen automatisch stummschalten</string>
+    <string name="perf_game_mode_summary">Benachrichtigungen während Spielen automatisch stummschalten (nur Wecker)</string>
     <string name="perf_reset_title">Auf Ausgewogen zurücksetzen</string>
     <string name="perf_reset_summary">Standard 60–120 Hz und WALT-Tuning wiederherstellen</string>
-    <string name="charging_control_title">Ladesteuerung</string>
-    <string name="charging_control_summary">80 %-Ladelimit und Zeitplan (Lineage Health)</string>
+
+    <string name="category_display">Display &amp; Bildwiederholrate</string>
+    <string name="display_colors_title">Display-Farbprofil</string>
+    <string name="display_colors_summary">Zwischen Lebendig, Original, Display P3 und sRGB wechseln</string>
+    <string name="display_dc_dimming_title">Anti-Flimmern (DC-Dimming)</string>
+    <string name="display_dc_dimming_summary">OLED-PWM-Flimmern bei niedriger Helligkeit reduzieren</string>
+    <string name="display_per_app_rr_title">Smarte 60/120-Hz-App-Regeln</string>
+    <string name="display_per_app_rr_summary">Video- und Lese-Apps bei 60 Hz halten, Oberfläche bei 120 Hz</string>
+    <string name="display_per_app_rr_picker_title">Bildwiederholrate pro App</string>
+    <string name="display_per_app_rr_picker_summary">60 Hz, 120 Hz oder Automatisch für einzelne Apps festlegen</string>
+    <string name="rr_mode_auto">Automatisch (Profil folgen)</string>
+    <string name="rr_mode_60">60 Hz (Akku sparen)</string>
+    <string name="rr_mode_120">120 Hz (Immer flüssig)</string>
 
     <string name="category_audio">Audio &amp; Effekte</string>
     <string name="audio_active_output_title">Aktive Ausgabe</string>
@@ -35,35 +59,25 @@
     <string name="audio_guard_continue">Öffnen</string>
     <string name="audio_guard_disable_warning">Nicht mehr warnen</string>
 
-    <string name="category_display_privacy">Display &amp; Datenschutz</string>
-    <string name="display_colors_title">Display-Farbprofil</string>
-    <string name="display_colors_summary">Zwischen Lebendig, Original, Display P3 und sRGB wechseln</string>
-    <string name="display_dc_dimming_title">Anti-Flimmern (DC-Dimming)</string>
-    <string name="display_dc_dimming_summary">OLED-PWM-Flimmern bei niedriger Helligkeit reduzieren</string>
-    <string name="display_per_app_rr_title">Smarte 60/120-Hz-App-Regeln</string>
-    <string name="display_per_app_rr_summary">Video- und Lese-Apps bei 60 Hz halten, Oberfläche bei 120 Hz</string>
-    <string name="display_per_app_rr_picker_title">Bildwiederholrate pro App</string>
-    <string name="display_per_app_rr_picker_summary">60 Hz, 120 Hz oder Automatisch für einzelne Apps festlegen</string>
-    <string name="rr_mode_auto">Automatisch (Profil folgen)</string>
-    <string name="rr_mode_60">60 Hz (Akku sparen)</string>
-    <string name="rr_mode_120">120 Hz (Immer flüssig)</string>
+    <string name="category_privacy">Datenschutz &amp; Gesten</string>
     <string name="display_pocket_mode_title">Taschenmodus</string>
     <string name="display_pocket_mode_summary">Display wieder ausschalten, wenn der Näherungssensor verdeckt ist</string>
     <string name="privacy_usb_lock_title">USB-Daten im Sperrzustand blockieren</string>
-    <string name="privacy_usb_lock_summary">USB bei gesperrtem Bildschirm auf Nur-Laden schalten</string>
+    <string name="privacy_usb_lock_summary">USB im Sperrzustand auf Nur-Laden schalten und beim Entsperren wiederherstellen</string>
     <string name="privacy_dns_title">Privates DNS-Profil</string>
     <string name="privacy_dns_off">Aus</string>
     <string name="privacy_dns_auto">Automatisch</string>
     <string name="privacy_dns_mullvad">Mullvad DNS (dns.mullvad.net)</string>
     <string name="privacy_dns_quad9">Quad9 (dns.quad9.net)</string>
     <string name="privacy_dns_cloudflare">Cloudflare (one.one.one.one)</string>
-
-    <string name="category_camera">Kamera (Aperture)</string>
-    <string name="camera_sensors_title">Erkannte Camera2-Sensoren</string>
+    <string name="privacy_dns_custom">Benutzerdefiniert (beibehalten)</string>
+    <string name="privacy_dns_custom_fmt">Benutzerdefiniert (%1$s)</string>
     <string name="camera_double_tap_power_title">Kamera-Schnellstart</string>
     <string name="camera_double_tap_power_summary">Power-Taste zweimal drücken, um Aperture sofort zu öffnen</string>
-    <string name="camera_open_aperture_title">Aperture öffnen</string>
-    <string name="camera_open_aperture_summary">Aktiviert automatisch das Kamera-Thermalprofil (sconfig 12) bei 4K</string>
+
+    <string name="category_hardware">Hardware &amp; Sensoren</string>
+    <string name="camera_sensors_title">Erkannte Camera2-Sensoren</string>
+    <string name="about_hardware_title">Hardware &amp; Sensoren</string>
 
     <string name="category_desk">AmethystOS Desk</string>
     <string name="desk_tile_subtitle">Kabelloses Display</string>
@@ -76,15 +90,13 @@
     <string name="desk_touchpad_hint">Display ist zum OLED-Stromsparen gedimmt.\nTippe auf die Fläche für Helligkeit oder unten auf Beenden.</string>
     <string name="desk_touchpad_exit">Desk-Bildschirm beenden</string>
 
-    <string name="category_about">Über AmethystOS</string>
+    <string name="category_about">Über &amp; Updates</string>
     <string name="about_version_title">AmethystOS-Version</string>
-    <string name="about_build_title">LineageOS-Basis</string>
     <string name="about_build_date_title">Build-Datum</string>
     <string name="about_kernel_title">Kernel</string>
-    <string name="about_hardware_title">Hardware &amp; Sensoren</string>
-    <string name="about_backup_title">Verschlüsseltes Backup (Seedvault)</string>
-    <string name="about_backup_summary">Apps und Daten vor OTA-Updates sichern</string>
-    <string name="about_updater_title">Systemupdates</string>
+    <string name="about_backup_title">Sicherung &amp; Wiederherstellung</string>
+    <string name="about_backup_summary">Apps und Daten vor Updates sichern</string>
+    <string name="about_updater_title">AmethystOS-Updates</string>
     <string name="about_updater_summary">Nach signierten AmethystOS-OTA-Releases suchen</string>
 
     <string name="camera_tile_label">Kamera</string>

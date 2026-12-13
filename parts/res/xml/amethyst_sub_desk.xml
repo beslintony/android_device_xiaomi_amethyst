@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:title="@string/category_desk">
+        <SwitchPreferenceCompat
+            android:key="amethyst_desk_windowing"
+            android:title="@string/desk_windowing_title"
+            android:summary="@string/desk_windowing_summary"
+            android:defaultValue="false" />
+
+        <Preference
+            android:key="amethyst_desk_cast"
+            android:title="@string/desk_cast_title"
+            android:summary="@string/desk_cast_summary">
+            <intent android:action="android.settings.CAST_SETTINGS" />
+        </Preference>
+
+        <Preference
+            android:key="amethyst_desk_touchpad"
+            android:title="@string/desk_touchpad_title"
+            android:summary="@string/desk_touchpad_summary" />
+    </PreferenceCategory>
+</PreferenceScreen>

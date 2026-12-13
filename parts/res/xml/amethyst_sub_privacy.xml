@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:title="@string/category_privacy">
+        <SwitchPreferenceCompat
+            android:key="amethyst_display_pocket_mode"
+            android:title="@string/display_pocket_mode_title"
+            android:summary="@string/display_pocket_mode_summary"
+            android:defaultValue="false" />
+
+        <SwitchPreferenceCompat
+            android:key="amethyst_privacy_usb_lock"
+            android:title="@string/privacy_usb_lock_title"
+            android:summary="@string/privacy_usb_lock_summary"
+            android:defaultValue="false" />
+
+        <ListPreference
+            android:key="amethyst_privacy_dns"
+            android:title="@string/privacy_dns_title"
+            android:entries="@array/privacy_dns_entries"
+            android:entryValues="@array/privacy_dns_values"
+            android:defaultValue="auto"
+            android:summary="%s" />
+
+        <SwitchPreferenceCompat
+            android:key="amethyst_camera_double_tap_power"
+            android:title="@string/camera_double_tap_power_title"
+            android:summary="@string/camera_double_tap_power_summary"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+</PreferenceScreen>

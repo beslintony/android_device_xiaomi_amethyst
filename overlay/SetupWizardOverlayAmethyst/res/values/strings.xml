@@ -6,4 +6,8 @@
 <resources>
     <string name="os_name" translatable="false">AmethystOS</string>
     <string name="setup_services">AmethystOS features</string>
+    <string name="update_recovery_title">Update AmethystOS Recovery</string>
+    <string name="update_recovery_description">Updates AmethystOS Recovery on first boot subsequent to every update.</string>
+    <string name="update_recovery_setting">Update AmethystOS Recovery alongside the OS</string>
+    <string name="services_privacy_policy_uri" translatable="false"><b>https://beslintony.github.io/amethystos/legal.html</b></string>
 </resources>

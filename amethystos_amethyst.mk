@@ -18,10 +18,13 @@ PRODUCT_MANUFACTURER := Xiaomi
 PRODUCT_BRAND := Redmi
 PRODUCT_MODEL := Redmi Note 14 Pro+ 5G
 
+# Remove LineageOS charger animation in favor of AOSP/AmethystOS clean look
+WITH_LINEAGE_CHARGER := false
+
 # AmethystOS identity and OTA endpoint.
 # version must stay in sync with the release tag and ota/amethyst.json.
 PRODUCT_PRODUCT_PROPERTIES += \
-    ro.amethystos.version=0.4.0 \
+    ro.amethystos.version=0.5.0 \
     ro.amethystos.channel=UNOFFICIAL \
     ro.usb.uvc.enabled=true \
     lineage.updater.uri=https://beslintony.github.io/amethystos/ota/amethyst.json

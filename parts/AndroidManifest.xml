@@ -5,8 +5,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.amethystos.parts"
-    android:versionCode="3"
-    android:versionName="0.3.1"
+    android:versionCode="5"
+    android:versionName="0.5.0"
     android:sharedUserId="android.uid.system">
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -113,20 +113,32 @@
             </intent-filter>
             <meta-data
                 android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.homepage" />
+                android:value="com.android.settings.category.ia.system" />
+            <meta-data
+                android:name="com.android.settings.group_key"
+                android:value="system_management_category" />
+            <meta-data
+                android:name="com.android.settings.icon"
+                android:resource="@drawable/ic_amethyst_parts" />
+            <meta-data
+                android:name="com.android.settings.icon_tintable"
+                android:value="true" />
             <meta-data
                 android:name="com.android.settings.summary"
                 android:resource="@string/amethyst_parts_summary" />
             <meta-data
+                android:name="com.android.settings.keywords"
+                android:resource="@string/amethyst_parts_keywords" />
+            <meta-data
                 android:name="com.android.settings.order"
-                android:value="-10" />
+                android:value="10" />
         </activity>
 
         <activity
             android:name=".DeskTouchpadActivity"
             android:exported="false"
             android:label="@string/desk_touchpad_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+            android:theme="@style/Theme.SubSettingsBase.Expressive" />
 
         <activity
             android:name=".PerAppRefreshActivity"
