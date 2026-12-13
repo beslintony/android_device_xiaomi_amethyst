@@ -21,5 +21,6 @@
 
     <!-- Calm Amethyst corner radii (24 dp dialogs/sheets, 12 dp buttons/controls) -->
     <dimen name="config_dialogCornerRadius">24dp</dimen>
+    <dimen name="config_bottomDialogCornerRadius">24dp</dimen>
     <dimen name="config_buttonCornerRadius">12dp</dimen>
 </resources>
