@@ -31,6 +31,11 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/category_audio">
+        <Preference
+            android:key="amethyst_audio_active_output"
+            android:title="@string/audio_active_output_title"
+            android:selectable="false" />
+
         <SwitchPreferenceCompat
             android:key="amethyst_audio_safe_routing"
             android:title="@string/audio_safe_routing_title"
@@ -48,6 +53,28 @@
             android:summary="@string/audio_viper_summary" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/category_display_privacy">
+        <SwitchPreferenceCompat
+            android:key="amethyst_display_dc_dimming"
+            android:title="@string/display_dc_dimming_title"
+            android:summary="@string/display_dc_dimming_summary"
+            android:defaultValue="false" />
+
+        <SwitchPreferenceCompat
+            android:key="amethyst_display_per_app_rr"
+            android:title="@string/display_per_app_rr_title"
+            android:summary="@string/display_per_app_rr_summary"
+            android:defaultValue="false" />
+
+        <ListPreference
+            android:key="amethyst_privacy_dns"
+            android:title="@string/privacy_dns_title"
+            android:entries="@array/privacy_dns_entries"
+            android:entryValues="@array/privacy_dns_values"
+            android:defaultValue="auto"
+            android:summary="%s" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/category_desk">
         <SwitchPreferenceCompat
             android:key="amethyst_desk_windowing"
@@ -59,6 +86,11 @@
             android:key="amethyst_desk_cast"
             android:title="@string/desk_cast_title"
             android:summary="@string/desk_cast_summary" />
+
+        <Preference
+            android:key="amethyst_desk_touchpad"
+            android:title="@string/desk_touchpad_title"
+            android:summary="@string/desk_touchpad_summary" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/category_about">

@@ -94,5 +94,11 @@
                 android:name="com.android.settings.order"
                 android:value="-10" />
         </activity>
+
+        <activity
+            android:name=".DeskTouchpadActivity"
+            android:exported="false"
+            android:label="@string/desk_touchpad_title"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
     </application>
 </manifest>

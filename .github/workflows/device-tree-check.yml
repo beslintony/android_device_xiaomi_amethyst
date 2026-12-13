@@ -1,0 +1,54 @@
+name: Device Tree Hygiene
+
+on:
+  push:
+    branches: [lineage-24.0, "amethystos/**"]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate powerhint.json, XML overlays, and MIUI Camera exclusion
+        run: |
+          python3 - <<'PY'
+          import json, sys, xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          tree = Path('.')
+          errors = []
+
+          ph = tree / 'configs/power/powerhint.json'
+          data = json.loads(ph.read_text())
+          node_map = {n['Name']: set(n.get('Values', [])) for n in data.get('Nodes', [])}
+          for a in data.get('Actions', []):
+              node, val = a.get('Node'), a.get('Value')
+              if node not in node_map:
+                  errors.append(f"Missing Node '{node}' for {a.get('PowerHint')}")
+              elif val not in node_map[node]:
+                  errors.append(f"Invalid Value '{val}' for Node '{node}'")
+
+          xml_count = 0
+          for sub in ('overlay', 'parts'):
+              root = tree / sub
+              if not root.exists():
+                  continue
+              for xf in root.rglob('*.xml'):
+                  xml_count += 1
+                  try:
+                      ET.parse(xf)
+                  except ET.ParseError as e:
+                      errors.append(f"Invalid XML {xf}: {e}")
+
+          for mk in ('device.mk', 'BoardConfig.mk'):
+              if 'amethyst-miuicamera' in (tree / mk).read_text():
+                  errors.append(f"{mk} still references amethyst-miuicamera")
+
+          if errors:
+              for e in errors:
+                  print(f"ERROR: {e}", file=sys.stderr)
+              sys.exit(1)
+          print(f"OK: powerhint.json valid, {xml_count} XML files valid, zero MIUI Camera hooks.")
+          PY

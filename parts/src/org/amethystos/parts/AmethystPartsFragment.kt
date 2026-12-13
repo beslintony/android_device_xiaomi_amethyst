@@ -42,6 +42,9 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
 
         bindAction("amethyst_charging_control", Intent("org.lineageos.lineageparts.CHARGING_CONTROL_SETTINGS"))
 
+        findPreference<Preference>("amethyst_audio_active_output")?.summary =
+            AudioRoutingHelper.activeOutputSummary(requireContext())
+
         val safeRoutingPref = findPreference<SwitchPreferenceCompat>("amethyst_audio_safe_routing")
         val bothDspInstalled =
             hasLauncher(PKG_DOLBY) && hasLauncher(PKG_VIPER)
@@ -49,6 +52,31 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
         bindAudioLauncher("amethyst_audio_viper", PKG_VIPER, bothDspInstalled, safeRoutingPref)
 
         val cr = requireContext().contentResolver
+
+        val dcPref = findPreference<SwitchPreferenceCompat>("amethyst_display_dc_dimming")
+        dcPref?.isChecked = SystemProperties.getBoolean("persist.vendor.dc_backlight.enable", false)
+        dcPref?.setOnPreferenceChangeListener { _, newValue ->
+            val enabled = newValue as Boolean
+            runCatching {
+                SystemProperties.set("persist.vendor.dc_backlight.enable", if (enabled) "true" else "false")
+            }
+            true
+        }
+
+        val perAppRrPref = findPreference<SwitchPreferenceCompat>("amethyst_display_per_app_rr")
+        perAppRrPref?.isChecked = PerAppRefreshStore.isEnabled(requireContext())
+        perAppRrPref?.setOnPreferenceChangeListener { _, newValue ->
+            PerAppRefreshStore.setEnabled(requireContext(), newValue as Boolean)
+            true
+        }
+
+        val dnsPref = findPreference<ListPreference>("amethyst_privacy_dns")
+        dnsPref?.value = PrivateDnsHelper.getCurrentPreset(cr)
+        dnsPref?.setOnPreferenceChangeListener { _, newValue ->
+            PrivateDnsHelper.applyPreset(cr, newValue as String)
+            true
+        }
+
         val deskPref = findPreference<SwitchPreferenceCompat>("amethyst_desk_windowing")
         val freeformOn = Settings.Global.getInt(cr, "enable_freeform_support", 0) == 1
         val extDesktopOn = Settings.Global.getInt(cr, "force_desktop_mode_on_external_displays", 0) == 1
@@ -61,6 +89,10 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
         }
 
         bindAction("amethyst_desk_cast", Intent(Settings.ACTION_CAST_SETTINGS))
+        findPreference<Preference>("amethyst_desk_touchpad")?.setOnPreferenceClickListener {
+            startActivity(Intent(requireContext(), DeskTouchpadActivity::class.java))
+            true
+        }
 
         val version = SystemProperties.get("ro.amethystos.version", "0.1.0")
         val channel = SystemProperties.get("ro.amethystos.channel", "UNOFFICIAL")

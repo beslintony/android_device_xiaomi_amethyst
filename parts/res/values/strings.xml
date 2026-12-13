@@ -19,6 +19,7 @@
     <string name="charging_control_summary">80% charge limit and charging schedule (Lineage Health)</string>
 
     <string name="category_audio">Audio &amp; effects</string>
+    <string name="audio_active_output_title">Active output</string>
     <string name="audio_safe_routing_title">Prevent double-processing</string>
     <string name="audio_safe_routing_summary">Warn or keep Dolby Atmos and ViPER4Android mutually exclusive to avoid clipping</string>
     <string name="audio_dolby_title">Dolby Atmos</string>
@@ -31,12 +32,43 @@
     <string name="audio_guard_continue">Open</string>
     <string name="audio_guard_disable_warning">Don\'t warn again</string>
 
+    <string name="category_display_privacy">Display &amp; privacy</string>
+    <string name="display_dc_dimming_title">Anti-flicker (DC dimming)</string>
+    <string name="display_dc_dimming_summary">Reduce low-brightness OLED PWM flicker (hardware permitting)</string>
+    <string name="display_per_app_rr_title">Smart 60/120 Hz per-app rules</string>
+    <string name="display_per_app_rr_summary">Allow video and reading apps to stay at 60 Hz while keeping UI at 120 Hz</string>
+    <string name="privacy_dns_title">Private DNS preset</string>
+    <string name="privacy_dns_off">Off</string>
+    <string name="privacy_dns_auto">Automatic</string>
+    <string name="privacy_dns_mullvad">Mullvad DNS (dns.mullvad.net)</string>
+    <string name="privacy_dns_quad9">Quad9 (dns.quad9.net)</string>
+    <string name="privacy_dns_cloudflare">Cloudflare (one.one.one.one)</string>
+
     <string name="category_desk">AmethystOS Desk</string>
     <string name="desk_tile_subtitle">Wireless Cast</string>
     <string name="desk_windowing_title">Desktop windowing on external displays</string>
     <string name="desk_windowing_summary">Enable freeform windows and desktop mode when casting or using USB-C virtual displays</string>
     <string name="desk_cast_title">Wireless display (Miracast / WFD)</string>
     <string name="desk_cast_summary">Cast to a TV or monitor with desktop windowing</string>
+    <string name="desk_touchpad_title">Dimmed OLED Desk screen</string>
+    <string name="desk_touchpad_summary">Keep phone awake at minimal OLED brightness while casting</string>
+    <string name="desk_touchpad_hint">Screen dimmed to save OLED power while casting.\nUse Back or Home to exit Desk screen.</string>
+
+    <string-array name="privacy_dns_entries">
+        <item>@string/privacy_dns_off</item>
+        <item>@string/privacy_dns_auto</item>
+        <item>@string/privacy_dns_mullvad</item>
+        <item>@string/privacy_dns_quad9</item>
+        <item>@string/privacy_dns_cloudflare</item>
+    </string-array>
+
+    <string-array name="privacy_dns_values" translatable="false">
+        <item>off</item>
+        <item>auto</item>
+        <item>dns.mullvad.net</item>
+        <item>dns.quad9.net</item>
+        <item>one.one.one.one</item>
+    </string-array>
 
     <string name="category_about">About AmethystOS</string>
     <string name="about_version_title">AmethystOS version</string>
