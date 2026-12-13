@@ -5,8 +5,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.amethystos.parts"
-    android:versionCode="6"
-    android:versionName="0.5.1"
+    android:versionCode="7"
+    android:versionName="0.6.0"
     android:sharedUserId="android.uid.system">
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -104,35 +104,119 @@
 
         <activity
             android:name=".AmethystPartsActivity"
-            android:exported="true"
+            android:exported="false"
             android:icon="@drawable/ic_amethyst_parts"
             android:label="@string/amethyst_parts_title"
-            android:configChanges="orientation|screenSize">
+            android:configChanges="orientation|screenSize" />
+
+        <!-- Unpacked AmethystOS sub-menus directly inside Settings -> System -->
+        <activity-alias
+            android:name=".PerfSettings"
+            android:targetActivity=".AmethystPartsActivity"
+            android:exported="true"
+            android:label="@string/category_performance">
             <intent-filter>
                 <action android:name="com.android.settings.action.IA_SETTINGS" />
             </intent-filter>
-            <meta-data
-                android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.system" />
-            <meta-data
-                android:name="com.android.settings.group_key"
-                android:value="system_management_category" />
-            <meta-data
-                android:name="com.android.settings.icon"
-                android:resource="@drawable/ic_amethyst_parts" />
-            <meta-data
-                android:name="com.android.settings.icon_tintable"
-                android:value="true" />
-            <meta-data
-                android:name="com.android.settings.summary"
-                android:resource="@string/amethyst_parts_summary" />
-            <meta-data
-                android:name="com.android.settings.keywords"
-                android:resource="@string/amethyst_parts_keywords" />
-            <meta-data
-                android:name="com.android.settings.order"
-                android:value="10" />
-        </activity>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.system" />
+            <meta-data android:name="com.android.settings.group_key" android:value="system_management_category" />
+            <meta-data android:name="com.android.settings.profile" android:value="primary_profile_only" />
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_tile_perf" />
+            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/nav_perf_summary" />
+            <meta-data android:name="com.android.settings.keywords" android:resource="@array/keywords_perf" />
+            <meta-data android:name="com.android.settings.order" android:value="60" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".DisplaySettings"
+            android:targetActivity=".AmethystPartsActivity"
+            android:exported="true"
+            android:label="@string/category_display">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.system" />
+            <meta-data android:name="com.android.settings.group_key" android:value="system_management_category" />
+            <meta-data android:name="com.android.settings.profile" android:value="primary_profile_only" />
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_tile_reading" />
+            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/nav_display_summary" />
+            <meta-data android:name="com.android.settings.keywords" android:resource="@array/keywords_display" />
+            <meta-data android:name="com.android.settings.order" android:value="50" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".AudioSettings"
+            android:targetActivity=".AmethystPartsActivity"
+            android:exported="true"
+            android:label="@string/category_audio">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.system" />
+            <meta-data android:name="com.android.settings.group_key" android:value="system_management_category" />
+            <meta-data android:name="com.android.settings.profile" android:value="primary_profile_only" />
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_tile_audio" />
+            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/nav_audio_summary" />
+            <meta-data android:name="com.android.settings.keywords" android:resource="@array/keywords_audio" />
+            <meta-data android:name="com.android.settings.order" android:value="40" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".PrivacySettings"
+            android:targetActivity=".AmethystPartsActivity"
+            android:exported="true"
+            android:label="@string/category_privacy">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.system" />
+            <meta-data android:name="com.android.settings.group_key" android:value="system_management_category" />
+            <meta-data android:name="com.android.settings.profile" android:value="primary_profile_only" />
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_amethyst_glyph" />
+            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/nav_privacy_summary" />
+            <meta-data android:name="com.android.settings.keywords" android:resource="@array/keywords_privacy" />
+            <meta-data android:name="com.android.settings.order" android:value="30" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".DeskSettings"
+            android:targetActivity=".AmethystPartsActivity"
+            android:exported="true"
+            android:label="@string/category_desk">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.system" />
+            <meta-data android:name="com.android.settings.group_key" android:value="system_management_category" />
+            <meta-data android:name="com.android.settings.profile" android:value="primary_profile_only" />
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_tile_desk" />
+            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/nav_desk_summary" />
+            <meta-data android:name="com.android.settings.keywords" android:resource="@array/keywords_desk" />
+            <meta-data android:name="com.android.settings.order" android:value="20" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".HardwareSettings"
+            android:targetActivity=".AmethystPartsActivity"
+            android:exported="true"
+            android:label="@string/category_hardware">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.system" />
+            <meta-data android:name="com.android.settings.group_key" android:value="system_management_category" />
+            <meta-data android:name="com.android.settings.profile" android:value="primary_profile_only" />
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_tile_camera" />
+            <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/nav_hardware_summary" />
+            <meta-data android:name="com.android.settings.keywords" android:resource="@array/keywords_hardware" />
+            <meta-data android:name="com.android.settings.order" android:value="10" />
+        </activity-alias>
 
         <activity
             android:name=".DeskTouchpadActivity"

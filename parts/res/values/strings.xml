@@ -14,6 +14,7 @@
     <string name="category_telemetry">Live telemetry</string>
     <string name="category_updates_backup">Updates &amp; backup</string>
 
+    <string name="nav_perf_summary">WALT profiles, thermal envelope &amp; Game Mode Auto-DND</string>
     <string name="nav_display_summary">Per-app 60/120 Hz, anti-flicker DC dimming &amp; color gamut</string>
     <string name="nav_audio_summary">Dolby Atmos, ViPER4Android FX &amp; routing guard</string>
     <string name="nav_privacy_summary">Pocket mode, USB data lock, Private DNS &amp; camera gesture</string>
@@ -138,5 +139,47 @@
         <item>battery</item>
         <item>balanced</item>
         <item>performance</item>
+    </string-array>
+
+    <string-array name="keywords_perf" translatable="false">
+        <item>performance</item>
+        <item>thermal</item>
+        <item>game mode</item>
+        <item>battery</item>
+        <item>amethyst</item>
+    </string-array>
+    <string-array name="keywords_display" translatable="false">
+        <item>refresh rate</item>
+        <item>120hz</item>
+        <item>dc dimming</item>
+        <item>anti-flicker</item>
+        <item>oled</item>
+    </string-array>
+    <string-array name="keywords_audio" translatable="false">
+        <item>dolby</item>
+        <item>viper</item>
+        <item>audio</item>
+        <item>dsp</item>
+        <item>equalizer</item>
+    </string-array>
+    <string-array name="keywords_privacy" translatable="false">
+        <item>pocket mode</item>
+        <item>usb lock</item>
+        <item>private dns</item>
+        <item>camera gesture</item>
+    </string-array>
+    <string-array name="keywords_desk" translatable="false">
+        <item>desk</item>
+        <item>desktop</item>
+        <item>cast</item>
+        <item>miracast</item>
+        <item>touchpad</item>
+    </string-array>
+    <string-array name="keywords_hardware" translatable="false">
+        <item>hardware</item>
+        <item>sensors</item>
+        <item>camera2</item>
+        <item>kernel</item>
+        <item>amethystos</item>
     </string-array>
 </resources>

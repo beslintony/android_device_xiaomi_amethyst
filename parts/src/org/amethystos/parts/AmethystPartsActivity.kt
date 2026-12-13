@@ -9,29 +9,35 @@ import android.os.Bundle
 import androidx.fragment.app.Fragment
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 
+/**
+ * Single dispatcher activity for AmethystOS Settings -> System sub-menus.
+ * Each unpacked System menu entry is declared as an <activity-alias> in
+ * AndroidManifest.xml targeting this activity.
+ */
 class AmethystPartsActivity : CollapsingToolbarBaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
+            val fragment = resolveFragment(intent?.component?.className)
             supportFragmentManager
                 .beginTransaction()
                 .replace(
                     com.android.settingslib.collapsingtoolbar.R.id.content_frame,
-                    AmethystPartsFragment(),
+                    fragment,
                 )
                 .commit()
         }
     }
 
-    fun openSubScreen(fragment: Fragment) {
-        supportFragmentManager
-            .beginTransaction()
-            .replace(
-                com.android.settingslib.collapsingtoolbar.R.id.content_frame,
-                fragment,
-            )
-            .addToBackStack(fragment::class.java.simpleName)
-            .commit()
-    }
+    private fun resolveFragment(aliasClassName: String?): Fragment =
+        when (aliasClassName?.substringAfterLast('.')) {
+            "PerfSettings" -> PerfSubFragment()
+            "DisplaySettings" -> DisplaySubFragment()
+            "AudioSettings" -> AudioSubFragment()
+            "PrivacySettings" -> PrivacySubFragment()
+            "DeskSettings" -> DeskSubFragment()
+            "HardwareSettings" -> HardwareSubFragment()
+            else -> PerfSubFragment()
+        }
 }

@@ -12,4 +12,7 @@
 
     <!-- Calm Amethyst status bar circle battery indicator -->
     <integer name="def_battery_style">1</integer>
+
+    <!-- AmethystOS collects zero diagnostics/telemetry by default -->
+    <bool name="def_stats_collection">false</bool>
 </resources>

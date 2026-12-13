@@ -232,11 +232,25 @@ class HardwareSubFragment : BaseAmethystPreferenceFragment() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.amethyst_sub_hardware, rootKey)
         val ctx = requireContext()
+        val version = SystemProperties.get("ro.amethystos.version", "0.6.0")
+        val channel = SystemProperties.get("ro.amethystos.channel", "UNOFFICIAL")
+        findPreference<Preference>("amethyst_about_version")?.summary = "AmethystOS $version ($channel)"
+        findPreference<Preference>("amethyst_about_build_date")?.summary =
+            SystemProperties.get("ro.build.date", "Unknown")
+
         runAsync(
-            work = { Pair(CameraInfoHelper.readSensorSummary(ctx), HardwareInfoHelper.readSummary(ctx)) },
-            onUi = { (cam, hw) ->
+            work = {
+                val cam = CameraInfoHelper.readSensorSummary(ctx)
+                val hw = HardwareInfoHelper.readSummary(ctx)
+                val kernel = runCatching {
+                    File("/proc/version").readText().trim().split(" ").take(3).joinToString(" ")
+                }.getOrDefault("Linux 6.1")
+                Triple(cam, hw, kernel)
+            },
+            onUi = { (cam, hw, kernel) ->
                 findPreference<Preference>("amethyst_camera_sensors")?.summary = cam
                 findPreference<Preference>("amethyst_about_hardware")?.summary = hw
+                findPreference<Preference>("amethyst_about_kernel")?.summary = kernel
             },
         )
     }
@@ -266,28 +280,5 @@ class DeskSubFragment : BaseAmethystPreferenceFragment() {
             startActivity(Intent(ctx, DeskTouchpadActivity::class.java))
             true
         }
-    }
-}
-
-class AboutSubFragment : BaseAmethystPreferenceFragment() {
-
-    override val titleResId: Int = R.string.category_about
-
-    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-        setPreferencesFromResource(R.xml.amethyst_sub_about, rootKey)
-        val version = SystemProperties.get("ro.amethystos.version", "0.5.0")
-        val channel = SystemProperties.get("ro.amethystos.channel", "UNOFFICIAL")
-        findPreference<Preference>("amethyst_about_version")?.summary = "AmethystOS $version ($channel)"
-        findPreference<Preference>("amethyst_about_build_date")?.summary =
-            SystemProperties.get("ro.build.date", "Unknown")
-
-        runAsync(
-            work = {
-                runCatching {
-                    File("/proc/version").readText().trim().split(" ").take(3).joinToString(" ")
-                }.getOrDefault("Linux 6.1")
-            },
-            onUi = { kernel -> findPreference<Preference>("amethyst_about_kernel")?.summary = kernel },
-        )
     }
 }

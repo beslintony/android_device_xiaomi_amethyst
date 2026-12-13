@@ -14,6 +14,7 @@
     <string name="category_telemetry">Live-Telemetrie</string>
     <string name="category_updates_backup">Updates &amp; Backup</string>
 
+    <string name="nav_perf_summary">WALT-Profile, Temperatur &amp; Spielmodus (Auto-DND)</string>
     <string name="nav_display_summary">60/120 Hz pro App, Anti-Flimmern &amp; Farbraum</string>
     <string name="nav_audio_summary">Dolby Atmos, ViPER4Android FX &amp; Routing-Schutz</string>
     <string name="nav_privacy_summary">Taschenmodus, USB-Sperre, Privates DNS &amp; Kamera-Geste</string>

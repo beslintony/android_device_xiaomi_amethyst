@@ -8,4 +8,6 @@
     <string name="lineagelicense_title">AmethystOS legal</string>
     <string name="berry_black_theme_title">Calm Amethyst OLED</string>
     <string name="berry_black_theme_summary">Deep obsidian background for Calm Amethyst dark theme</string>
+    <string name="system_update_settings_list_item_title">AmethystOS updates</string>
+    <string name="keywords_system_update_settings">updates, ota, amethyst, system</string>
 </resources>
