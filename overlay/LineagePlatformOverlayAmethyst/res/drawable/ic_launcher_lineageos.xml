@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Faceted AmethystOS crystal mark -->
+    <path
+        android:fillColor="?android:attr/colorAccent"
+        android:pathData="M12,2L5,8.5L12,22L19,8.5L12,2ZM12,4.6L16.3,8.5H7.7L12,4.6ZM7.4,10H11.2V18.4L7.4,10ZM12.8,18.4V10H16.6L12.8,18.4Z" />
+</vector>

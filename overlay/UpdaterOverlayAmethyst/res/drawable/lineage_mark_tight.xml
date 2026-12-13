@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="300dp"
+    android:height="120dp"
+    android:viewportWidth="300"
+    android:viewportHeight="120">
+    <!-- Faceted AmethystOS crystal mark for Updater header -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M150,10L116,44L150,110L184,44L150,10Z" />
+    <path
+        android:fillColor="#FFE5D4FF"
+        android:pathData="M150,10L116,44H150V10Z" />
+    <path
+        android:fillColor="#FFD0B5FF"
+        android:pathData="M150,44L184,44L150,110V44Z" />
+    <!-- Subtle geometric side accent lines -->
+    <path
+        android:fillColor="#99FFFFFF"
+        android:pathData="M70,58H106V62H70ZM194,58H230V62H194Z" />
+</vector>

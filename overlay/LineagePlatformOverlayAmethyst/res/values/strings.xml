@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="lineageos_system_label">AmethystOS System</string>
+    <string name="lineage_api_level">AmethystOS API level</string>
+    <string name="lineage_updates">AmethystOS updates</string>
+    <string name="lineage_version">AmethystOS version</string>
+</resources>

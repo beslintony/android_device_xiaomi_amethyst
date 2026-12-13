@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="512dp"
+    android:height="260dp"
+    android:viewportWidth="512"
+    android:viewportHeight="260">
+    <!-- Faceted Calm Amethyst crystal emblem for SetupWizard -->
+    <path
+        android:fillColor="#FF6D3BD1"
+        android:pathData="M256,22L186,94L256,238L326,94L256,22Z" />
+    <path
+        android:fillColor="#FFC9A7FF"
+        android:pathData="M256,22L186,94H256V22Z" />
+    <path
+        android:fillColor="#FF9E7BFF"
+        android:pathData="M256,22L326,94H256V22Z" />
+    <path
+        android:fillColor="#FF5328AA"
+        android:pathData="M256,94H326L256,238V94Z" />
+    <path
+        android:fillColor="#FF7E4CE0"
+        android:pathData="M186,94H256V238L186,94Z" />
+</vector>

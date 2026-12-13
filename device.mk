@@ -505,6 +505,7 @@ PRODUCT_PACKAGES += \
     DeviceAsWebcam \
     DialerOverlayAmethyst \
     LineagePartsOverlayAmethyst \
+    LineagePlatformOverlayAmethyst \
     LineageSettingsProviderOverlayAmethyst \
     SetupWizardOverlayAmethyst \
     UpdaterOverlayAmethyst
