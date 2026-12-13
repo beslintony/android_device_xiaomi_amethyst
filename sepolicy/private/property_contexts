@@ -1,1 +1,2 @@
 persist.amethystos.perf_profile u:object_r:amethystos_perf_prop:s0 exact string
+persist.amethystos.thermal_sconfig u:object_r:amethystos_perf_prop:s0 exact string

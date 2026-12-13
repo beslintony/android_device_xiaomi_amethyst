@@ -27,3 +27,22 @@ on property:persist.amethystos.perf_profile=performance
     write /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us 3000
     # Xiaomi mi_thermald sconfig: 9 = sustained gaming/heavy thermal envelope
     write /sys/class/thermal/thermal_message/sconfig 9
+
+# Per-app automatic thermal profile hooks (driven by ThermalProfileHelper)
+on property:persist.amethystos.thermal_sconfig=0
+    write /sys/class/thermal/thermal_message/sconfig 0
+
+on property:persist.amethystos.thermal_sconfig=9
+    write /sys/class/thermal/thermal_message/sconfig 9
+
+on property:persist.amethystos.thermal_sconfig=12
+    write /sys/class/thermal/thermal_message/sconfig 12
+
+on property:persist.amethystos.thermal_sconfig=13
+    write /sys/class/thermal/thermal_message/sconfig 13
+
+on property:persist.amethystos.thermal_sconfig=14
+    write /sys/class/thermal/thermal_message/sconfig 14
+
+on property:persist.amethystos.thermal_sconfig=20
+    write /sys/class/thermal/thermal_message/sconfig 20

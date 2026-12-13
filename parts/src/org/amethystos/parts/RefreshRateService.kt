@@ -33,6 +33,7 @@ class RefreshRateService : Service() {
             if (topPkg == lastPackage) return
             lastPackage = topPkg
             applyForPackage(topPkg)
+            ThermalProfileHelper.applyForPackage(this@RefreshRateService, topPkg)
         }
     }
 
