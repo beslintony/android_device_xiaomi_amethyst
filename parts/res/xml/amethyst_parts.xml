@@ -92,6 +92,24 @@
             android:summary="%s" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/category_camera">
+        <Preference
+            android:key="amethyst_camera_sensors"
+            android:title="@string/camera_sensors_title"
+            android:selectable="false" />
+
+        <SwitchPreferenceCompat
+            android:key="amethyst_camera_double_tap_power"
+            android:title="@string/camera_double_tap_power_title"
+            android:summary="@string/camera_double_tap_power_summary"
+            android:defaultValue="true" />
+
+        <Preference
+            android:key="amethyst_camera_open_aperture"
+            android:title="@string/camera_open_aperture_title"
+            android:summary="@string/camera_open_aperture_summary" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/category_desk">
         <SwitchPreferenceCompat
             android:key="amethyst_desk_windowing"

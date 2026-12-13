@@ -1,18 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources>
+    <!-- Expose physical auxiliary lenses (Ultrawide / Macro) while hiding duplicate logical wrappers -->
     <bool name="config_enableAuxCameras">true</bool>
+    <bool name="config_ignoreLogicalAuxCameras">true</bool>
+
+    <!-- Allow full-resolution captures where the HP3 / Camera2 HAL exposes high-res streams -->
+    <bool name="config_enableHighResolution">true</bool>
+
     <string-array name="config_additionalVideoConfigurations" translatable="false">
-        <!-- Main rear camera: 1080p60 and 4K30/60. -->
+        <!-- Main rear camera (200 MP HP3 OIS): 1080p 24/30/60 and 4K 24/30/60 -->
         <item>0</item>
         <item>fhd</item>
-        <item>60</item>
+        <item>24|30|60</item>
         <item>0</item>
         <item>uhd</item>
-        <item>30|60</item>
-        <!-- Front camera, 1920x1080, 60 fps. -->
+        <item>24|30|60</item>
+        <!-- Front camera (20 MP): 1080p 30/60 -->
         <item>1</item>
         <item>fhd</item>
-        <item>60</item>
+        <item>30|60</item>
     </string-array>
 </resources>

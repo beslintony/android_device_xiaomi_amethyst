@@ -116,6 +116,19 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
             true
         }
 
+        findPreference<Preference>("amethyst_camera_sensors")?.summary =
+            CameraInfoHelper.readSensorSummary(requireContext())
+
+        val doubleTapCamPref = findPreference<SwitchPreferenceCompat>("amethyst_camera_double_tap_power")
+        val doubleTapDisabled = Settings.Secure.getInt(cr, "camera_double_tap_power_gesture_disabled", 0) == 1
+        doubleTapCamPref?.isChecked = !doubleTapDisabled
+        doubleTapCamPref?.setOnPreferenceChangeListener { _, newValue ->
+            val enabled = newValue as Boolean
+            Settings.Secure.putInt(cr, "camera_double_tap_power_gesture_disabled", if (enabled) 0 else 1)
+            true
+        }
+        bindPackageLauncher("amethyst_camera_open_aperture", PKG_APERTURE)
+
         val deskPref = findPreference<SwitchPreferenceCompat>("amethyst_desk_windowing")
         val freeformOn = Settings.Global.getInt(cr, "enable_freeform_support", 0) == 1
         val extDesktopOn = Settings.Global.getInt(cr, "force_desktop_mode_on_external_displays", 0) == 1
@@ -214,5 +227,6 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
     companion object {
         private const val PKG_DOLBY = "com.dolby.daxappui"
         private const val PKG_VIPER = "com.pittvandewitt.viperfx"
+        private const val PKG_APERTURE = "org.lineageos.aperture"
     }
 }

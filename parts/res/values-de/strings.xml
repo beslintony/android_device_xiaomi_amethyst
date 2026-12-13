@@ -53,6 +53,13 @@
     <string name="privacy_dns_quad9">Quad9 (dns.quad9.net)</string>
     <string name="privacy_dns_cloudflare">Cloudflare (one.one.one.one)</string>
 
+    <string name="category_camera">Kamera (Aperture)</string>
+    <string name="camera_sensors_title">Erkannte Camera2-Sensoren</string>
+    <string name="camera_double_tap_power_title">Kamera-Schnellstart</string>
+    <string name="camera_double_tap_power_summary">Power-Taste zweimal drücken, um Aperture sofort zu öffnen</string>
+    <string name="camera_open_aperture_title">Aperture öffnen</string>
+    <string name="camera_open_aperture_summary">Aktiviert automatisch das Kamera-Thermalprofil (sconfig 12) bei 4K</string>
+
     <string name="category_desk">AmethystOS Desk</string>
     <string name="desk_tile_subtitle">Kabelloses Display</string>
     <string name="desk_windowing_title">Desktop-Fenster auf externen Displays</string>
