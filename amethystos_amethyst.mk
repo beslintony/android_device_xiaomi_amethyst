@@ -21,8 +21,9 @@ PRODUCT_MODEL := Redmi Note 14 Pro+ 5G
 # AmethystOS identity and OTA endpoint.
 # version must stay in sync with the release tag and ota/amethyst.json.
 PRODUCT_PRODUCT_PROPERTIES += \
-    ro.amethystos.version=0.2.0 \
+    ro.amethystos.version=0.3.0 \
     ro.amethystos.channel=UNOFFICIAL \
+    ro.usb.uvc.enabled=true \
     lineage.updater.uri=https://beslintony.github.io/amethystos/ota/amethyst.json
 
 # Build a user build that reports release keys when the signing keys are present.

@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <resources>
-    <!-- Expose physical auxiliary lenses (IMX355 Ultrawide / OV02B10 Macro) while hiding duplicate logical wrappers -->
+    <!-- Expose physical auxiliary lenses (IMX355 Ultrawide / OV02B10 Macro) while hiding logical & internal system cameras -->
     <bool name="config_enableAuxCameras">true</bool>
     <bool name="config_ignoreLogicalAuxCameras">true</bool>
+
+    <!-- Verified via live 0.2.0 Camera2 dump: ID 4 = logical multi-cam, ID 5 & 6 = Xiaomi internal SYSTEM_CAMERA -->
+    <string-array name="config_ignoredAuxCameraIds" translatable="false">
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+    </string-array>
 
     <!-- Allow full-resolution captures where the S5KHP3 / Camera2 HAL exposes high-res streams -->
     <bool name="config_enableHighResolution">true</bool>

@@ -71,4 +71,12 @@
     <!-- Should we vibrate on an icon animation of the shelf. This should only be active if the
           vibrator is capable of subtle vibrations -->
      <bool name="config_vibrateOnIconAnimation">true</bool>
+
+    <!-- Calm Amethyst default Quick Settings tiles (includes Performance, Torch, Reading & Desk) -->
+    <string name="quick_settings_tiles_default" translatable="false">
+        internet,bt,custom(org.amethystos.parts/.PerfProfileTileService),custom(org.amethystos.parts/.TorchTileService),custom(org.amethystos.parts/.ReadingModeTileService),custom(org.amethystos.parts/.DeskModeTileService),dnd,rotation,screenrecord,airplane,battery,dark
+    </string>
+    <string name="quick_settings_tiles_default_split" translatable="false">
+        wifi,bt,cell,custom(org.amethystos.parts/.PerfProfileTileService),custom(org.amethystos.parts/.TorchTileService),custom(org.amethystos.parts/.ReadingModeTileService),custom(org.amethystos.parts/.DeskModeTileService),dnd,rotation,screenrecord,airplane,battery,dark
+    </string>
 </resources>

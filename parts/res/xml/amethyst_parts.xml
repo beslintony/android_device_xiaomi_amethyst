@@ -5,6 +5,11 @@
 -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <Preference
+        android:key="amethyst_hero_card"
+        android:layout="@layout/amethyst_hero_card"
+        android:selectable="false" />
+
     <PreferenceCategory android:title="@string/category_performance">
         <ListPreference
             android:key="amethyst_perf_profile"
@@ -15,19 +20,9 @@
             android:summary="%s" />
 
         <Preference
-            android:key="amethyst_perf_telemetry"
-            android:title="@string/perf_telemetry_title"
-            android:selectable="false" />
-
-        <Preference
             android:key="amethyst_perf_reset"
             android:title="@string/perf_reset_title"
             android:summary="@string/perf_reset_summary" />
-
-        <Preference
-            android:key="amethyst_charging_control"
-            android:title="@string/charging_control_title"
-            android:summary="@string/charging_control_summary" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/category_audio">
@@ -54,11 +49,6 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/category_display_privacy">
-        <Preference
-            android:key="amethyst_display_colors"
-            android:title="@string/display_colors_title"
-            android:summary="@string/display_colors_summary" />
-
         <SwitchPreferenceCompat
             android:key="amethyst_display_dc_dimming"
             android:title="@string/display_dc_dimming_title"
@@ -108,11 +98,6 @@
             android:title="@string/camera_double_tap_power_title"
             android:summary="@string/camera_double_tap_power_summary"
             android:defaultValue="true" />
-
-        <Preference
-            android:key="amethyst_camera_open_aperture"
-            android:title="@string/camera_open_aperture_title"
-            android:summary="@string/camera_open_aperture_summary" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/category_desk">
@@ -123,11 +108,6 @@
             android:defaultValue="false" />
 
         <Preference
-            android:key="amethyst_desk_cast"
-            android:title="@string/desk_cast_title"
-            android:summary="@string/desk_cast_summary" />
-
-        <Preference
             android:key="amethyst_desk_touchpad"
             android:title="@string/desk_touchpad_title"
             android:summary="@string/desk_touchpad_summary" />
@@ -135,33 +115,16 @@
 
     <PreferenceCategory android:title="@string/category_about">
         <Preference
-            android:key="amethyst_about_version"
-            android:icon="@drawable/ic_amethyst_gem_badge"
-            android:title="@string/about_version_title"
-            android:selectable="false" />
-        <Preference
-            android:key="amethyst_about_build"
-            android:title="@string/about_build_title"
-            android:selectable="false" />
-        <Preference
-            android:key="amethyst_about_build_date"
-            android:title="@string/about_build_date_title"
+            android:key="amethyst_about_hardware"
+            android:title="@string/about_hardware_title"
             android:selectable="false" />
         <Preference
             android:key="amethyst_about_kernel"
             android:title="@string/about_kernel_title"
             android:selectable="false" />
         <Preference
-            android:key="amethyst_about_hardware"
-            android:title="@string/about_hardware_title"
+            android:key="amethyst_about_build_date"
+            android:title="@string/about_build_date_title"
             android:selectable="false" />
-        <Preference
-            android:key="amethyst_about_backup"
-            android:title="@string/about_backup_title"
-            android:summary="@string/about_backup_summary" />
-        <Preference
-            android:key="amethyst_about_updater"
-            android:title="@string/about_updater_title"
-            android:summary="@string/about_updater_summary" />
     </PreferenceCategory>
 </PreferenceScreen>

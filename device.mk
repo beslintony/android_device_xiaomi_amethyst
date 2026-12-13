@@ -498,7 +498,9 @@ PRODUCT_DEXPREOPT_SPEED_APPS += \
     SystemUI \
     TrebuchetQuickStep
 
-# AmethystOS Settings extension (IA_SETTINGS injection, zero Settings fork)
+# AmethystOS Settings extension, overlays & native UVC webcam
 PRODUCT_PACKAGES += \
     AmethystParts \
-    DialerOverlayAmethyst
+    DeviceAsWebcam \
+    DialerOverlayAmethyst \
+    LineageSettingsProviderOverlayAmethyst

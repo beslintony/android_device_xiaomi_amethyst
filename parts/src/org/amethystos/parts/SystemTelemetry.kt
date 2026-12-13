@@ -7,8 +7,11 @@ package org.amethystos.parts
 
 import android.content.Context
 import android.content.IntentFilter
+import android.hardware.display.DisplayManager
 import android.os.BatteryManager
+import android.view.Display
 import java.io.File
+import kotlin.math.roundToInt
 
 object SystemTelemetry {
 
@@ -52,11 +55,13 @@ object SystemTelemetry {
             else -> "Custom ($thermalSconfig)"
         }
 
-        val dynamicFps = readInt("/sys/class/mi_display/disp-DSI-0/dynamic_fps")
-            ?.let { "${it} Hz" }
-            ?: "n/a"
+        val liveHz = runCatching {
+            val dm = context.getSystemService(DisplayManager::class.java)
+            val rate = dm?.getDisplay(Display.DEFAULT_DISPLAY)?.mode?.refreshRate ?: 0f
+            if (rate > 0f) "${rate.roundToInt()} Hz" else null
+        }.getOrNull() ?: "n/a"
 
-        return "CPU: $cpu\nGPU: $gpu • Panel: $dynamicFps • Thermal: $thermalLabel\nBattery: $pct • $batteryTemp • $voltage • Health: $health"
+        return "CPU: $cpu\nGPU: $gpu • Panel: $liveHz • Thermal: $thermalLabel\nBattery: $pct • $batteryTemp • $voltage • Health: $health"
     }
 
     private fun readInt(path: String): Int? =

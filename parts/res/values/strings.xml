@@ -5,7 +5,8 @@
 -->
 <resources>
     <string name="amethyst_parts_title">AmethystOS</string>
-    <string name="amethyst_parts_summary">Performance, audio effects, desk mode, and version info</string>
+    <string name="amethyst_parts_summary">Performance, audio DSP, per-app Hz, Desk &amp; sensors</string>
+    <string name="amethyst_hero_subtitle">Calm Amethyst · Redmi Note 14 Pro+ 5G</string>
 
     <string name="category_performance">Performance &amp; battery</string>
     <string name="perf_profile_title">Performance profile</string>

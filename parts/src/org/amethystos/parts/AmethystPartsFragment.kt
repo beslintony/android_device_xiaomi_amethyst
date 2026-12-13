@@ -21,10 +21,13 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
     override fun onResume() {
         super.onResume()
         val ctx = context ?: return
+        val version = SystemProperties.get("ro.amethystos.version", "0.3.0")
+        findPreference<Preference>("amethyst_hero_card")?.apply {
+            title = "AmethystOS $version"
+            summary = SystemTelemetry.readSummary(ctx)
+        }
         findPreference<ListPreference>("amethyst_perf_profile")?.value =
             PerformanceProfileManager.getCurrentProfile()
-        findPreference<Preference>("amethyst_perf_telemetry")?.summary =
-            SystemTelemetry.readSummary(ctx)
         findPreference<Preference>("amethyst_audio_active_output")?.summary =
             AudioRoutingHelper.activeOutputSummary(ctx)
     }
@@ -32,39 +35,37 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.amethyst_parts, rootKey)
 
+        val ctx = requireContext()
+        val cr = ctx.contentResolver
+        val version = SystemProperties.get("ro.amethystos.version", "0.3.0")
+
+        val heroPref = findPreference<Preference>("amethyst_hero_card")
+        heroPref?.title = "AmethystOS $version"
+        heroPref?.summary = SystemTelemetry.readSummary(ctx)
+
         val perfPref = findPreference<ListPreference>("amethyst_perf_profile")
-        val currentProfile = PerformanceProfileManager.getCurrentProfile()
-        perfPref?.value = currentProfile
+        perfPref?.value = PerformanceProfileManager.getCurrentProfile()
         perfPref?.setOnPreferenceChangeListener { _, newValue ->
             val profile = newValue as String
-            PerformanceProfileManager.applyProfile(requireContext(), profile)
+            PerformanceProfileManager.applyProfile(ctx, profile)
+            heroPref?.summary = SystemTelemetry.readSummary(ctx)
             true
         }
-
-        val telemetryPref = findPreference<Preference>("amethyst_perf_telemetry")
-        telemetryPref?.summary = SystemTelemetry.readSummary(requireContext())
 
         findPreference<Preference>("amethyst_perf_reset")?.setOnPreferenceClickListener {
-            PerformanceProfileManager.applyProfile(requireContext(), PerformanceProfileManager.PROFILE_BALANCED)
+            PerformanceProfileManager.applyProfile(ctx, PerformanceProfileManager.PROFILE_BALANCED)
             perfPref?.value = PerformanceProfileManager.PROFILE_BALANCED
-            telemetryPref?.summary = SystemTelemetry.readSummary(requireContext())
+            heroPref?.summary = SystemTelemetry.readSummary(ctx)
             true
         }
 
-        bindAction("amethyst_charging_control", Intent("org.lineageos.lineageparts.CHARGING_CONTROL_SETTINGS"))
-
         findPreference<Preference>("amethyst_audio_active_output")?.summary =
-            AudioRoutingHelper.activeOutputSummary(requireContext())
+            AudioRoutingHelper.activeOutputSummary(ctx)
 
         val safeRoutingPref = findPreference<SwitchPreferenceCompat>("amethyst_audio_safe_routing")
-        val bothDspInstalled =
-            hasLauncher(PKG_DOLBY) && hasLauncher(PKG_VIPER)
+        val bothDspInstalled = hasLauncher(PKG_DOLBY) && hasLauncher(PKG_VIPER)
         bindAudioLauncher("amethyst_audio_dolby", PKG_DOLBY, bothDspInstalled, safeRoutingPref)
         bindAudioLauncher("amethyst_audio_viper", PKG_VIPER, bothDspInstalled, safeRoutingPref)
-
-        val cr = requireContext().contentResolver
-
-        bindAction("amethyst_display_colors", Intent(Settings.ACTION_DISPLAY_SETTINGS))
 
         val dcPref = findPreference<SwitchPreferenceCompat>("amethyst_display_dc_dimming")
         dcPref?.isChecked = SystemProperties.getBoolean("persist.amethystos.dc_dimming", false)
@@ -77,37 +78,37 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
         }
 
         val perAppRrPref = findPreference<SwitchPreferenceCompat>("amethyst_display_per_app_rr")
-        perAppRrPref?.isChecked = PerAppRefreshStore.isEnabled(requireContext())
+        perAppRrPref?.isChecked = PerAppRefreshStore.isEnabled(ctx)
         perAppRrPref?.setOnPreferenceChangeListener { _, newValue ->
             val enabled = newValue as Boolean
-            PerAppRefreshStore.setEnabled(requireContext(), enabled)
-            val svc = Intent(requireContext(), RefreshRateService::class.java)
-            if (enabled) requireContext().startService(svc) else requireContext().stopService(svc)
+            PerAppRefreshStore.setEnabled(ctx, enabled)
+            val svc = Intent(ctx, RefreshRateService::class.java)
+            if (enabled) ctx.startService(svc) else ctx.stopService(svc)
             true
         }
 
         findPreference<Preference>("amethyst_display_per_app_rr_picker")?.setOnPreferenceClickListener {
-            startActivity(Intent(requireContext(), PerAppRefreshActivity::class.java))
+            startActivity(Intent(ctx, PerAppRefreshActivity::class.java))
             true
         }
 
         val pocketPref = findPreference<SwitchPreferenceCompat>("amethyst_display_pocket_mode")
-        pocketPref?.isChecked = PocketModeService.isEnabled(requireContext())
+        pocketPref?.isChecked = PocketModeService.isEnabled(ctx)
         pocketPref?.setOnPreferenceChangeListener { _, newValue ->
             val enabled = newValue as Boolean
-            PocketModeService.setEnabled(requireContext(), enabled)
-            val svc = Intent(requireContext(), PocketModeService::class.java)
-            if (enabled) requireContext().startService(svc) else requireContext().stopService(svc)
+            PocketModeService.setEnabled(ctx, enabled)
+            val svc = Intent(ctx, PocketModeService::class.java)
+            if (enabled) ctx.startService(svc) else ctx.stopService(svc)
             true
         }
 
         val usbLockPref = findPreference<SwitchPreferenceCompat>("amethyst_privacy_usb_lock")
-        usbLockPref?.isChecked = UsbLockService.isEnabled(requireContext())
+        usbLockPref?.isChecked = UsbLockService.isEnabled(ctx)
         usbLockPref?.setOnPreferenceChangeListener { _, newValue ->
             val enabled = newValue as Boolean
-            UsbLockService.setEnabled(requireContext(), enabled)
-            val svc = Intent(requireContext(), UsbLockService::class.java)
-            if (enabled) requireContext().startService(svc) else requireContext().stopService(svc)
+            UsbLockService.setEnabled(ctx, enabled)
+            val svc = Intent(ctx, UsbLockService::class.java)
+            if (enabled) ctx.startService(svc) else ctx.stopService(svc)
             true
         }
 
@@ -119,7 +120,7 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
         }
 
         findPreference<Preference>("amethyst_camera_sensors")?.summary =
-            CameraInfoHelper.readSensorSummary(requireContext())
+            CameraInfoHelper.readSensorSummary(ctx)
 
         val doubleTapCamPref = findPreference<SwitchPreferenceCompat>("amethyst_camera_double_tap_power")
         val doubleTapDisabled = Settings.Secure.getInt(cr, "camera_double_tap_power_gesture_disabled", 0) == 1
@@ -129,7 +130,6 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
             Settings.Secure.putInt(cr, "camera_double_tap_power_gesture_disabled", if (enabled) 0 else 1)
             true
         }
-        bindPackageLauncher("amethyst_camera_open_aperture", PKG_APERTURE)
 
         val deskPref = findPreference<SwitchPreferenceCompat>("amethyst_desk_windowing")
         val freeformOn = Settings.Global.getInt(cr, "enable_freeform_support", 0) == 1
@@ -142,54 +142,20 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
             true
         }
 
-        bindAction("amethyst_desk_cast", Intent(Settings.ACTION_CAST_SETTINGS))
         findPreference<Preference>("amethyst_desk_touchpad")?.setOnPreferenceClickListener {
-            startActivity(Intent(requireContext(), DeskTouchpadActivity::class.java))
+            startActivity(Intent(ctx, DeskTouchpadActivity::class.java))
             true
         }
 
-        val version = SystemProperties.get("ro.amethystos.version", "0.1.0")
-        val channel = SystemProperties.get("ro.amethystos.channel", "UNOFFICIAL")
-        findPreference<Preference>("amethyst_about_version")?.summary = "$version ($channel)"
-        findPreference<Preference>("amethyst_about_build")?.summary =
-            SystemProperties.get("ro.lineage.display.version", "LineageOS 24.0")
+        findPreference<Preference>("amethyst_about_hardware")?.summary =
+            HardwareInfoHelper.readSummary(ctx)
+        findPreference<Preference>("amethyst_about_kernel")?.summary = readKernelVersion()
         findPreference<Preference>("amethyst_about_build_date")?.summary =
             SystemProperties.get("ro.build.date", "Unknown")
-        findPreference<Preference>("amethyst_about_kernel")?.summary = readKernelVersion()
-        findPreference<Preference>("amethyst_about_hardware")?.summary =
-            HardwareInfoHelper.readSummary(requireContext())
-        bindPackageLauncher("amethyst_about_backup", "com.stevesoltys.seedvault")
-        bindPackageLauncher("amethyst_about_updater", "org.lineageos.updater")
-    }
-
-    private fun bindAction(key: String, intent: Intent) {
-        val pref = findPreference<Preference>(key) ?: return
-        val pm = requireContext().packageManager
-        if (intent.resolveActivity(pm) == null) {
-            pref.isVisible = false
-            return
-        }
-        pref.setOnPreferenceClickListener {
-            startActivity(intent)
-            true
-        }
     }
 
     private fun hasLauncher(packageName: String): Boolean =
         requireContext().packageManager.getLaunchIntentForPackage(packageName) != null
-
-    private fun bindPackageLauncher(key: String, packageName: String) {
-        val pref = findPreference<Preference>(key) ?: return
-        val launchIntent = requireContext().packageManager.getLaunchIntentForPackage(packageName)
-        if (launchIntent == null) {
-            pref.isVisible = false
-            return
-        }
-        pref.setOnPreferenceClickListener {
-            startActivity(launchIntent)
-            true
-        }
-    }
 
     private fun bindAudioLauncher(
         key: String,
@@ -230,8 +196,7 @@ class AmethystPartsFragment : PreferenceFragmentCompat() {
         }.getOrDefault("Linux 6.1")
 
     companion object {
-        private const val PKG_DOLBY = "com.dolby.daxappui"
-        private const val PKG_VIPER = "com.pittvandewitt.viperfx"
-        private const val PKG_APERTURE = "org.lineageos.aperture"
+        private const val PKG_DOLBY = "org.lunaris.dolby"
+        private const val PKG_VIPER = "com.llsl.viper4android"
     }
 }

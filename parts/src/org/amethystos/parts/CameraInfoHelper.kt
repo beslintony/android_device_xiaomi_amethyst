@@ -12,7 +12,8 @@ import kotlin.math.roundToInt
 
 /**
  * Reads live Camera2 hardware characteristics directly from the device HAL
- * (lens facing, focal length, aperture, megapixels, RAW & OIS capabilities).
+ * (lens facing, focal length, aperture, megapixels, RAW & OIS capabilities),
+ * filtering out internal SYSTEM_CAMERA and logical multi-camera wrappers.
  */
 object CameraInfoHelper {
 
@@ -22,12 +23,17 @@ object CameraInfoHelper {
         if (ids.isEmpty()) return "No Camera2 sensors reported"
 
         val lines = mutableListOf<String>()
-        for (id in ids.take(6)) {
+        for (id in ids) {
             val chars = runCatching { cm.getCameraCharacteristics(id) }.getOrNull() ?: continue
+            val caps = chars.get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES) ?: IntArray(0)
+            // Skip Xiaomi internal SYSTEM_CAMERA (ID 5/6) and logical multi-cam wrapper (ID 4)
+            if (CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_SYSTEM_CAMERA in caps) continue
+            if (CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_LOGICAL_MULTI_CAMERA in caps && id != "0") continue
+
             val facing = when (chars.get(CameraCharacteristics.LENS_FACING)) {
                 CameraCharacteristics.LENS_FACING_BACK -> "Rear"
                 CameraCharacteristics.LENS_FACING_FRONT -> "Front"
-                else -> "Ext"
+                else -> continue
             }
             val pixelArray = chars.get(CameraCharacteristics.SENSOR_INFO_PIXEL_ARRAY_SIZE)
             val rawMp = if (pixelArray != null) {
@@ -45,18 +51,19 @@ object CameraInfoHelper {
                 ?.let { String.format("f/%.1f", it) }
             val focalVal = chars.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)?.firstOrNull()
             val focal = focalVal?.let { String.format("%.1fmm", it) }
-            val caps = chars.get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES) ?: IntArray(0)
+
             val flags = mutableListOf<String>()
             if (CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_RAW in caps) flags.add("RAW")
             val oisModes = chars.get(CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION) ?: IntArray(0)
             if (CameraCharacteristics.LENS_OPTICAL_STABILIZATION_MODE_ON in oisModes) flags.add("OIS")
 
+            // Check Macro MP before Ultrawide focal length (amethyst Macro is 2.0mm / 1.9 MP)
             val role = when {
                 facing == "Front" -> "Front"
                 id == "0" -> "Main"
+                rawMp in 0.1..4.5 -> "Macro"
                 focalVal != null && focalVal < 2.5f -> "Ultrawide"
                 focalVal != null && focalVal >= 6.0f -> "Telephoto"
-                rawMp in 0.1..4.5 -> "Macro"
                 else -> facing
             }
             val details = listOfNotNull(mp, aperture, focal, flags.takeIf { it.isNotEmpty() }?.joinToString("/"))

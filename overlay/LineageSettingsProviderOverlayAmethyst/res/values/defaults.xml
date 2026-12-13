@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Always show brightness slider in Quick Settings -->
+    <bool name="def_qs_show_brightness_slider">true</bool>
+
+    <!-- Right-side quick pulldown opens full Quick Settings + brightness bar on first swipe -->
+    <integer name="def_qs_quick_pulldown">1</integer>
+
+    <!-- Calm Amethyst status bar circle battery indicator -->
+    <integer name="def_battery_style">1</integer>
+</resources>
