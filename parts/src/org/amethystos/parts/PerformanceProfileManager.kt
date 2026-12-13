@@ -37,7 +37,11 @@ object PerformanceProfileManager {
      */
     fun restoreBootProfile() {
         val normalized = getCurrentProfile()
-        runCatching { SystemProperties.set(PROP_PERF_PROFILE, normalized) }
+        // Force a property-change edge so init.amethystos.rc always applies WALT + mi_thermald after reboot
+        runCatching {
+            SystemProperties.set(PROP_PERF_PROFILE, "boot")
+            SystemProperties.set(PROP_PERF_PROFILE, normalized)
+        }
         ThermalProfileHelper.restoreGlobalDefault()
     }
 
@@ -55,12 +59,12 @@ object PerformanceProfileManager {
         when (normalized) {
             PROFILE_BATTERY -> {
                 Settings.System.putFloat(cr, "peak_refresh_rate", 60.0f)
-                Settings.System.putFloat(cr, "min_refresh_rate", 60.0f)
+                Settings.System.putFloat(cr, "min_refresh_rate", 0.0f)
                 runCatching { pm?.setPowerSaveModeEnabled(true) }
             }
             PROFILE_BALANCED -> {
                 Settings.System.putFloat(cr, "peak_refresh_rate", 120.0f)
-                Settings.System.putFloat(cr, "min_refresh_rate", 60.0f)
+                Settings.System.putFloat(cr, "min_refresh_rate", 0.0f)
                 runCatching { pm?.setPowerSaveModeEnabled(false) }
             }
             PROFILE_PERFORMANCE -> {

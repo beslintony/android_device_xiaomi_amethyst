@@ -21,13 +21,20 @@ import android.provider.Settings
 class RefreshRateService : Service() {
 
     private var lastPackage: String? = null
+    private var hadPerAppRefresh: Boolean = false
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val taskListener = object : TaskStackListener() {
         override fun onTaskStackChanged() {
             val rrEnabled = PerAppRefreshStore.isEnabled(this@RefreshRateService)
             val gameEnabled = GameModeHelper.isEnabled(this@RefreshRateService)
-            if (!rrEnabled && !gameEnabled) return
+            if (!rrEnabled && !gameEnabled) {
+                if (hadPerAppRefresh) {
+                    hadPerAppRefresh = false
+                    mainHandler.post { applyGlobalProfileRefreshRate() }
+                }
+                return
+            }
             val topPkg = runCatching {
                 ActivityTaskManager.getService()
                     .focusedRootTaskInfo
@@ -35,11 +42,17 @@ class RefreshRateService : Service() {
                     ?.packageName
             }.getOrNull() ?: return
 
-            if (topPkg == lastPackage) return
+            if (topPkg == lastPackage && rrEnabled == hadPerAppRefresh) return
             lastPackage = topPkg
+            val restoreRefresh = hadPerAppRefresh && !rrEnabled
+            hadPerAppRefresh = rrEnabled
             mainHandler.post {
                 if (rrEnabled) {
                     applyForPackage(topPkg)
+                } else if (restoreRefresh) {
+                    applyGlobalProfileRefreshRate()
+                }
+                if (rrEnabled || gameEnabled) {
                     ThermalProfileHelper.applyForPackage(this@RefreshRateService, topPkg)
                 }
                 GameModeHelper.onForegroundPackageChanged(this@RefreshRateService, topPkg)
@@ -69,37 +82,29 @@ class RefreshRateService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private fun applyRefreshBounds(minHz: Float, peakHz: Float) {
+        val cr = contentResolver
+        val curPeak = Settings.System.getFloat(cr, "peak_refresh_rate", -1.0f)
+        val curMin = Settings.System.getFloat(cr, "min_refresh_rate", -1.0f)
+        if (curMin == minHz && curPeak == peakHz) return
+        Settings.System.putFloat(cr, "peak_refresh_rate", peakHz)
+        Settings.System.putFloat(cr, "min_refresh_rate", minHz)
+    }
+
     private fun applyForPackage(packageName: String) {
         val mode = PerAppRefreshStore.getModeForPackage(this, packageName)
-        val cr = contentResolver
         when (mode) {
-            PerAppRefreshStore.MODE_60HZ -> {
-                Settings.System.putFloat(cr, "peak_refresh_rate", 60.0f)
-                Settings.System.putFloat(cr, "min_refresh_rate", 60.0f)
-            }
-            PerAppRefreshStore.MODE_120HZ -> {
-                Settings.System.putFloat(cr, "peak_refresh_rate", 120.0f)
-                Settings.System.putFloat(cr, "min_refresh_rate", 120.0f)
-            }
+            PerAppRefreshStore.MODE_60HZ -> applyRefreshBounds(0.0f, 60.0f)
+            PerAppRefreshStore.MODE_120HZ -> applyRefreshBounds(120.0f, 120.0f)
             else -> applyGlobalProfileRefreshRate()
         }
     }
 
     private fun applyGlobalProfileRefreshRate() {
-        val cr = contentResolver
         when (PerformanceProfileManager.getCurrentProfile()) {
-            PerformanceProfileManager.PROFILE_BATTERY -> {
-                Settings.System.putFloat(cr, "peak_refresh_rate", 60.0f)
-                Settings.System.putFloat(cr, "min_refresh_rate", 60.0f)
-            }
-            PerformanceProfileManager.PROFILE_PERFORMANCE -> {
-                Settings.System.putFloat(cr, "peak_refresh_rate", 120.0f)
-                Settings.System.putFloat(cr, "min_refresh_rate", 120.0f)
-            }
-            else -> {
-                Settings.System.putFloat(cr, "peak_refresh_rate", 120.0f)
-                Settings.System.putFloat(cr, "min_refresh_rate", 60.0f)
-            }
+            PerformanceProfileManager.PROFILE_BATTERY -> applyRefreshBounds(0.0f, 60.0f)
+            PerformanceProfileManager.PROFILE_PERFORMANCE -> applyRefreshBounds(120.0f, 120.0f)
+            else -> applyRefreshBounds(0.0f, 120.0f)
         }
     }
 }

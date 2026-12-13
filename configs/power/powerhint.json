@@ -133,68 +133,20 @@
         {
             "PowerHint": "INTERACTION",
             "Node": "msmPerfCpuMinFreq",
-            "Value": "0:1344000 1:1344000 2:1344000 3:1344000 4:1401600 5:1401600 6:1401600 7:1459200",
-            "Duration": 120
-        },
-        {
-            "PowerHint": "INTERACTION",
-            "Node": "kgslMinPwrlevel",
-            "Value": "3",
+            "Value": "0:1228800 1:1228800 2:1228800 3:1228800 4:0 5:0 6:0 7:0",
             "Duration": 120
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "msmPerfCpuMaxFreq",
             "Value": "0:1804800 1:1804800 2:1804800 3:1804800 4:2400000 5:2400000 6:2400000 7:2496000",
-            "Duration": 2000
+            "Duration": 1000
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "msmPerfCpuMinFreq",
             "Value": "0:1804800 1:1804800 2:1804800 3:1804800 4:2400000 5:2400000 6:2400000 7:2496000",
-            "Duration": 2000
-        },
-        {
-            "PowerHint": "LAUNCH",
-            "Node": "adaptiveHighFreqSilver",
-            "Value": "1708800",
-            "Duration": 2000
-        },
-        {
-            "PowerHint": "LAUNCH",
-            "Node": "adaptiveHighFreqGold",
-            "Value": "1612800",
-            "Duration": 2000
-        },
-        {
-            "PowerHint": "LAUNCH",
-            "Node": "adaptiveHighFreqPrime",
-            "Value": "1766400",
-            "Duration": 2000
-        },
-        {
-            "PowerHint": "LAUNCH",
-            "Node": "ddrBoostFreq",
-            "Value": "2092000",
-            "Duration": 2000
-        },
-        {
-            "PowerHint": "LAUNCH",
-            "Node": "l3BoostFreq",
-            "Value": "1708800",
-            "Duration": 2000
-        },
-        {
-            "PowerHint": "LAUNCH",
-            "Node": "cpuDmaLatency",
-            "Value": "44",
             "Duration": 1000
-        },
-        {
-            "PowerHint": "LAUNCH",
-            "Node": "kgslMinPwrlevel",
-            "Value": "0",
-            "Duration": 2000
         },
         {
             "PowerHint": "SUSTAINED_PERFORMANCE",
@@ -285,7 +237,7 @@
             "SamplingWindow_I": 0,
             "SamplingWindow_D": 1,
             "UclampMin_On": true,
-            "UclampMin_Init": 162,
+            "UclampMin_Init": 100,
             "UclampMin_High": 480,
             "UclampMin_Low": 2,
             "ReportingRateLimitNs": 166666660,
@@ -297,12 +249,12 @@
             "HBoostSevereJankPidPu": 0.5,
             "HBoostSevereJankThreshold": 8,
             "HBoostUclampMinCeilingRange": [
-                480,
-                722
+                300,
+                500
             ],
             "HBoostUclampMinFloorRange": [
-                230,
-                410
+                150,
+                250
             ],
             "JankCheckTimeFactor": 1.2,
             "LowFrameRateThreshold": 25,

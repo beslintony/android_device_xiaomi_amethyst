@@ -72,11 +72,11 @@
           vibrator is capable of subtle vibrations -->
      <bool name="config_vibrateOnIconAnimation">true</bool>
 
-    <!-- Calm Amethyst default Quick Settings tiles (includes Performance, Torch, Reading & Desk) -->
+    <!-- Calm Amethyst default Quick Settings tiles (uses native flashlight for rock-solid HAL state) -->
     <string name="quick_settings_tiles_default" translatable="false">
-        internet,bt,custom(org.amethystos.parts/.PerfProfileTileService),custom(org.amethystos.parts/.TorchTileService),custom(org.amethystos.parts/.ReadingModeTileService),custom(org.amethystos.parts/.DeskModeTileService),dnd,rotation,screenrecord,airplane,battery,dark
+        internet,bt,flashlight,custom(org.amethystos.parts/.PerfProfileTileService),custom(org.amethystos.parts/.ReadingModeTileService),custom(org.amethystos.parts/.DeskModeTileService),dnd,rotation,screenrecord,airplane,battery,dark
     </string>
     <string name="quick_settings_tiles_default_split" translatable="false">
-        wifi,bt,cell,custom(org.amethystos.parts/.PerfProfileTileService),custom(org.amethystos.parts/.TorchTileService),custom(org.amethystos.parts/.ReadingModeTileService),custom(org.amethystos.parts/.DeskModeTileService),dnd,rotation,screenrecord,airplane,battery,dark
+        wifi,bt,cell,flashlight,custom(org.amethystos.parts/.PerfProfileTileService),custom(org.amethystos.parts/.ReadingModeTileService),custom(org.amethystos.parts/.DeskModeTileService),dnd,rotation,screenrecord,airplane,battery,dark
     </string>
 </resources>

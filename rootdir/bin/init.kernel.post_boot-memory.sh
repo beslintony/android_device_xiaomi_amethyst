@@ -140,7 +140,7 @@ function configure_memory_parameters() {
 	configure_read_ahead_kb_values
 
 	# MIUI ADD: Performance_MemoryEnhance
-	ProductName=`getprop ro.product.name`
+	ProductName=`getprop ro.product.device`
 	if [ "$ProductName" == "amethyst" ] || [ "$ProductName" == "flourite" ]; then
 		echo 160 > /proc/sys/vm/swappiness
 	else

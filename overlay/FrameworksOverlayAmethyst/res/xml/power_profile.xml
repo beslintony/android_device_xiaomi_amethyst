@@ -108,7 +108,7 @@
     </array>
     <item name="cpu.active">10.9</item>
     <item name="cpu.idle">5.75</item>
-    <item name="cpu.suspend">0</item>
+    <item name="cpu.suspend">3.0</item>
     <item name="battery.capacity">5110</item>
     <item name="wifi.on">0.71</item>
     <item name="wifi.active">227.8</item>

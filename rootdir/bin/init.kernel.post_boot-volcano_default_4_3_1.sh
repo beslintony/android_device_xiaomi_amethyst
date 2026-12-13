@@ -171,10 +171,10 @@ else
 	echo 1 > /proc/sys/kernel/sched_pelt_multiplier
 fi
 
-echo 595200 > /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq
-echo 633600 > /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq
-echo 633600 > /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq
-echo "0:595200 4:633600 7:633600" > /data/vendor/perfd/default_scaling_min_freq
+echo 441600 > /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq
+echo 480000 > /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq
+echo 480000 > /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq
+echo "0:441600 4:480000 7:480000" > /data/vendor/perfd/default_scaling_min_freq
 
 # Reset the RT boost, which is 1024 (max) by default.
 echo 0 > /proc/sys/kernel/sched_util_clamp_min_rt_default

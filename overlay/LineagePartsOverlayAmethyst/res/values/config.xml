@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Disable upstream LineageOS metrics endpoint -->
+    <string name="stats_lineage_url" translatable="false"></string>
+</resources>

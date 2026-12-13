@@ -282,6 +282,7 @@ PRODUCT_PACKAGES += \
     ApertureOverlayAmethyst \
     CarrierConfigOverlayAmethyst \
     FrameworksOverlayAmethyst \
+    Launcher3OverlayAmethyst \
     LineageSettingsOverlayAmethyst \
     NfcOverlayAmethyst \
     SecureElementOverlayAmethyst \
@@ -487,6 +488,16 @@ $(call inherit-product-if-exists, hardware/dolby/dolby.mk)
 
 # Optional ViPER4AndroidFX
 $(call inherit-product-if-exists, packages/apps/ViPER4AndroidFX/config.mk)
+
+# Recovery real battery reporting: stage charger_fw_fstab.qti & ADSP loader DLKMs into recovery ramdisk
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/etc/charger_fw_fstab.qti:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/etc/charger_fw_fstab.qti \
+    device/xiaomi/amethyst-kernel/modules/vendor_dlkm/snd_event_dlkm.ko:$(TARGET_COPY_OUT_RECOVERY)/root/lib/modules/snd_event_dlkm.ko \
+    device/xiaomi/amethyst-kernel/modules/vendor_dlkm/q6_pdr_dlkm.ko:$(TARGET_COPY_OUT_RECOVERY)/root/lib/modules/q6_pdr_dlkm.ko \
+    device/xiaomi/amethyst-kernel/modules/vendor_dlkm/q6_notifier_dlkm.ko:$(TARGET_COPY_OUT_RECOVERY)/root/lib/modules/q6_notifier_dlkm.ko \
+    device/xiaomi/amethyst-kernel/modules/vendor_dlkm/gpr_dlkm.ko:$(TARGET_COPY_OUT_RECOVERY)/root/lib/modules/gpr_dlkm.ko \
+    device/xiaomi/amethyst-kernel/modules/vendor_dlkm/spf_core_dlkm.ko:$(TARGET_COPY_OUT_RECOVERY)/root/lib/modules/spf_core_dlkm.ko \
+    device/xiaomi/amethyst-kernel/modules/vendor_dlkm/adsp_loader_dlkm.ko:$(TARGET_COPY_OUT_RECOVERY)/root/lib/modules/adsp_loader_dlkm.ko
 
 # Built-in MindTheGapps (cinnamonbun / Android 17) + Google core Material You apps
 $(call inherit-product-if-exists, vendor/gapps/arm64/arm64-vendor.mk)

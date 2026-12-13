@@ -5,54 +5,156 @@
 
 package org.amethystos.parts
 
+import android.hardware.camera2.CameraAccessException
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.os.Handler
+import android.os.Looper
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * 3-step Flashlight brightness Quick Settings tile (Off -> Low -> Medium -> High)
- * using Android's native CameraManager torch strength API with graceful fallback
- * to binary torch on HALs that only expose level 1.
+ * Hardware-synchronized Flashlight Quick Settings tile backed by CameraManager.TorchCallback.
+ * Tracks real hardware torch state across TileService unbind/rebind cycles, detects whether
+ * the Qualcomm HAL actually changes torch strength (read-back verified), and falls back cleanly
+ * to reliable binary On/Off when strength stepping is unsupported.
  */
 class TorchTileService : TileService() {
 
-    private var step = 0 // 0 = off, 1 = low, 2 = medium, 3 = high
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var rearCamId: String? = null
+    private var maxLevel = 1
+    private var strengthSupported = false
+    private var torchOn = false
+    private var unavailable = false
+    private var currentStep = 0 // 0=off, 1=low, 2=medium, 3=high
+    private var callbackRegistered = false
+
+    private val torchCallback = object : CameraManager.TorchCallback() {
+        override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
+            if (cameraId != rearCamId) return
+            unavailable = false
+            torchOn = enabled
+            if (!enabled) {
+                currentStep = 0
+            } else if (currentStep == 0) {
+                currentStep = if (strengthSupported) 1 else 3
+            }
+            updateTile()
+        }
+
+        override fun onTorchModeUnavailable(cameraId: String) {
+            if (cameraId != rearCamId) return
+            unavailable = true
+            torchOn = false
+            currentStep = 0
+            updateTile()
+        }
+
+        override fun onTorchStrengthLevelChanged(cameraId: String, newStrengthLevel: Int) {
+            if (cameraId != rearCamId || !torchOn || !strengthSupported) return
+            currentStep = stepForStrength(newStrengthLevel)
+            updateTile()
+        }
+    }
 
     override fun onStartListening() {
         super.onStartListening()
+        val cm = getSystemService(CameraManager::class.java) ?: return
+        rearCamId = findRearFlashCameraId(cm)
+        val camId = rearCamId
+        if (camId != null) {
+            maxLevel = getMaxTorchLevel(cm, camId)
+            strengthSupported = maxLevel > 1
+            if (!callbackRegistered) {
+                runCatching {
+                    cm.registerTorchCallback(torchCallback, mainHandler)
+                    callbackRegistered = true
+                }
+            }
+        }
         updateTile()
+    }
+
+    override fun onStopListening() {
+        val cm = getSystemService(CameraManager::class.java)
+        if (callbackRegistered && cm != null) {
+            runCatching { cm.unregisterTorchCallback(torchCallback) }
+            callbackRegistered = false
+        }
+        super.onStopListening()
     }
 
     override fun onClick() {
         super.onClick()
         val cm = getSystemService(CameraManager::class.java) ?: return
-        val camId = findRearFlashCameraId(cm) ?: return
-        val maxLevel = getMaxTorchLevel(cm, camId)
-
-        step = if (maxLevel <= 1) {
-            if (step == 0) 3 else 0
-        } else {
-            (step + 1) % 4
+        val camId = rearCamId ?: findRearFlashCameraId(cm) ?: return
+        rearCamId = camId
+        if (unavailable) {
+            updateTile()
+            return
         }
 
-        runCatching {
-            if (step == 0) {
-                cm.setTorchMode(camId, false)
-            } else if (maxLevel <= 1) {
-                cm.setTorchMode(camId, true)
-            } else {
-                val target = when (step) {
-                    1 -> max(1, (maxLevel * 0.33f).roundToInt())
-                    2 -> max(1, (maxLevel * 0.66f).roundToInt())
-                    else -> maxLevel
+        try {
+            if (!torchOn) {
+                if (strengthSupported) {
+                    val lowTarget = levelForStep(1)
+                    cm.turnOnTorchWithStrengthLevel(camId, lowTarget)
+                    val actual = runCatching { cm.getTorchStrengthLevel(camId) }.getOrDefault(maxLevel)
+                    if (actual != lowTarget && lowTarget < maxLevel) {
+                        // HAL ignores strength levels and drives a fixed brightness
+                        strengthSupported = false
+                        currentStep = 3
+                    } else {
+                        currentStep = 1
+                    }
+                } else {
+                    cm.setTorchMode(camId, true)
+                    currentStep = 3
                 }
+                torchOn = true
+            } else if (!strengthSupported || currentStep >= 3) {
+                cm.setTorchMode(camId, false)
+                torchOn = false
+                currentStep = 0
+            } else {
+                val nextStep = currentStep + 1
+                val target = levelForStep(nextStep)
                 cm.turnOnTorchWithStrengthLevel(camId, target)
+                currentStep = nextStep
+            }
+        } catch (_: CameraAccessException) {
+            unavailable = true
+            torchOn = false
+            currentStep = 0
+        } catch (_: IllegalArgumentException) {
+            // Fallback to clean off/on toggle if strength level is rejected by HAL
+            strengthSupported = false
+            val targetOn = !torchOn
+            if (runCatching { cm.setTorchMode(camId, targetOn) }.isSuccess) {
+                torchOn = targetOn
+                currentStep = if (targetOn) 3 else 0
             }
         }
         updateTile()
+    }
+
+    private fun levelForStep(step: Int): Int = when (step) {
+        1 -> max(1, (maxLevel * 0.33f).roundToInt())
+        2 -> max(1, (maxLevel * 0.66f).roundToInt())
+        else -> maxLevel
+    }
+
+    private fun stepForStrength(level: Int): Int {
+        if (maxLevel <= 1) return 3
+        val ratio = level.toFloat() / maxLevel.toFloat()
+        return when {
+            ratio <= 0.45f -> 1
+            ratio <= 0.80f -> 2
+            else -> 3
+        }
     }
 
     private fun findRearFlashCameraId(cm: CameraManager): String? =
@@ -73,13 +175,24 @@ class TorchTileService : TileService() {
     private fun updateTile() {
         val tile = qsTile ?: return
         tile.label = getString(R.string.torch_tile_label)
-        tile.subtitle = when (step) {
-            1 -> getString(R.string.torch_level_low)
-            2 -> getString(R.string.torch_level_medium)
-            3 -> getString(R.string.torch_level_high)
-            else -> getString(R.string.torch_level_off)
+        if (unavailable) {
+            tile.state = Tile.STATE_UNAVAILABLE
+            tile.subtitle = getString(R.string.torch_level_off)
+        } else if (!torchOn) {
+            tile.state = Tile.STATE_INACTIVE
+            tile.subtitle = getString(R.string.torch_level_off)
+        } else {
+            tile.state = Tile.STATE_ACTIVE
+            tile.subtitle = if (!strengthSupported) {
+                getString(R.string.torch_level_high)
+            } else {
+                when (currentStep) {
+                    1 -> getString(R.string.torch_level_low)
+                    2 -> getString(R.string.torch_level_medium)
+                    else -> getString(R.string.torch_level_high)
+                }
+            }
         }
-        tile.state = if (step == 0) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
         tile.updateTile()
     }
 }
