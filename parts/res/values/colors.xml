@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Calm Amethyst light palette tokens -->
+    <color name="amethyst_primary">#FF6D3BD1</color>
+    <color name="amethyst_on_primary">#FFFFFFFF</color>
+    <color name="amethyst_secondary">#FF8A5A2B</color>
+    <color name="amethyst_surface">#FFFBF7FF</color>
+    <color name="amethyst_surface_variant">#FFEDE5F5</color>
+    <color name="amethyst_outline">#FF7A7185</color>
+</resources>

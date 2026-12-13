@@ -113,6 +113,7 @@
     <PreferenceCategory android:title="@string/category_about">
         <Preference
             android:key="amethyst_about_version"
+            android:icon="@drawable/ic_amethyst_gem_badge"
             android:title="@string/about_version_title"
             android:selectable="false" />
         <Preference

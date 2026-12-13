@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AmethystOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="amethyst_parts_title">AmethystOS</string>
+    <string name="amethyst_parts_summary">Leistung, Audioeffekte, Desk-Modus und Versionsinfos</string>
+
+    <string name="category_performance">Leistung &amp; Akku</string>
+    <string name="perf_profile_title">Leistungsprofil</string>
+    <string name="perf_profile_battery">Akku</string>
+    <string name="perf_profile_balanced">Ausgewogen</string>
+    <string name="perf_profile_performance">Leistung</string>
+    <string name="perf_telemetry_title">Live-Systemstatus</string>
+    <string name="perf_reset_title">Auf Ausgewogen zurücksetzen</string>
+    <string name="perf_reset_summary">Standard 60–120 Hz und WALT-Tuning wiederherstellen</string>
+    <string name="charging_control_title">Ladesteuerung</string>
+    <string name="charging_control_summary">80 %-Ladelimit und Zeitplan (Lineage Health)</string>
+
+    <string name="category_audio">Audio &amp; Effekte</string>
+    <string name="audio_active_output_title">Aktive Ausgabe</string>
+    <string name="audio_safe_routing_title">Doppelte Verarbeitung verhindern</string>
+    <string name="audio_safe_routing_summary">Warnen, wenn Dolby Atmos und ViPER4Android gleichzeitig aktiv sein könnten</string>
+    <string name="audio_dolby_title">Dolby Atmos</string>
+    <string name="audio_dolby_summary">Dolby Atmos Raumklang und Equalizer öffnen</string>
+    <string name="audio_viper_title">ViPER4Android FX</string>
+    <string name="audio_viper_summary">Erweiterte ViPER4Android-DSP-Steuerung öffnen</string>
+    <string name="audio_tile_subtitle">Dolby / ViPER</string>
+    <string name="audio_guard_dialog_title">Doppelte Audioverarbeitung vermeiden</string>
+    <string name="audio_guard_dialog_message">Dolby Atmos und ViPER4Android FX sind beide installiert. Gleichzeitige Nutzung kann Übersteuerung verursachen. Deaktiviere zuerst den anderen Effekt.</string>
+    <string name="audio_guard_continue">Öffnen</string>
+    <string name="audio_guard_disable_warning">Nicht mehr warnen</string>
+
+    <string name="category_display_privacy">Display &amp; Datenschutz</string>
+    <string name="display_dc_dimming_title">Anti-Flimmern (DC-Dimming)</string>
+    <string name="display_dc_dimming_summary">OLED-PWM-Flimmern bei niedriger Helligkeit reduzieren</string>
+    <string name="display_per_app_rr_title">Smarte 60/120-Hz-App-Regeln</string>
+    <string name="display_per_app_rr_summary">Video- und Lese-Apps bei 60 Hz halten, Oberfläche bei 120 Hz</string>
+    <string name="display_per_app_rr_picker_title">Bildwiederholrate pro App</string>
+    <string name="display_per_app_rr_picker_summary">60 Hz, 120 Hz oder Automatisch für einzelne Apps festlegen</string>
+    <string name="rr_mode_auto">Automatisch (Profil folgen)</string>
+    <string name="rr_mode_60">60 Hz (Akku sparen)</string>
+    <string name="rr_mode_120">120 Hz (Immer flüssig)</string>
+    <string name="display_pocket_mode_title">Taschenmodus</string>
+    <string name="display_pocket_mode_summary">Display wieder ausschalten, wenn der Näherungssensor verdeckt ist</string>
+    <string name="privacy_usb_lock_title">USB-Daten im Sperrzustand blockieren</string>
+    <string name="privacy_usb_lock_summary">USB bei gesperrtem Bildschirm auf Nur-Laden schalten</string>
+    <string name="privacy_dns_title">Privates DNS-Profil</string>
+    <string name="privacy_dns_off">Aus</string>
+    <string name="privacy_dns_auto">Automatisch</string>
+    <string name="privacy_dns_mullvad">Mullvad DNS (dns.mullvad.net)</string>
+    <string name="privacy_dns_quad9">Quad9 (dns.quad9.net)</string>
+    <string name="privacy_dns_cloudflare">Cloudflare (one.one.one.one)</string>
+
+    <string name="category_desk">AmethystOS Desk</string>
+    <string name="desk_tile_subtitle">Kabelloses Display</string>
+    <string name="desk_windowing_title">Desktop-Fenster auf externen Displays</string>
+    <string name="desk_windowing_summary">Freiform-Fenster und Desktop-Modus beim Casten oder per USB-C aktivieren</string>
+    <string name="desk_cast_title">Kabelloses Display (Miracast / WFD)</string>
+    <string name="desk_cast_summary">Mit Desktop-Fenstern auf TV oder Monitor übertragen</string>
+    <string name="desk_touchpad_title">Gedimmter OLED-Desk-Bildschirm</string>
+    <string name="desk_touchpad_summary">Telefon beim Casten mit minimaler OLED-Helligkeit wach halten</string>
+    <string name="desk_touchpad_hint">Display ist zum OLED-Stromsparen gedimmt.\nTippe auf die Fläche für Helligkeit oder unten auf Beenden.</string>
+    <string name="desk_touchpad_exit">Desk-Bildschirm beenden</string>
+
+    <string name="category_about">Über AmethystOS</string>
+    <string name="about_version_title">AmethystOS-Version</string>
+    <string name="about_build_title">LineageOS-Basis</string>
+    <string name="about_build_date_title">Build-Datum</string>
+    <string name="about_kernel_title">Kernel</string>
+    <string name="about_updater_title">Systemupdates</string>
+    <string name="about_updater_summary">Nach signierten AmethystOS-OTA-Releases suchen</string>
+
+    <string name="camera_tile_label">Kamera</string>
+    <string name="camera_tile_subtitle">Aperture</string>
+</resources>

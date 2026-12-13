@@ -18,4 +18,8 @@
 
     <!-- Disable animated wallpaper zoom during shade pull-down to reduce GPU load on Home -->
     <item name="config_wallpaperMaxScale" format="float" type="dimen">1.0</item>
+
+    <!-- Calm Amethyst corner radii (24 dp dialogs/sheets, 12 dp buttons/controls) -->
+    <dimen name="config_dialogCornerRadius">24dp</dimen>
+    <dimen name="config_buttonCornerRadius">12dp</dimen>
 </resources>
