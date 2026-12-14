@@ -64,14 +64,21 @@ static void logmsg(const char* fmt, ...) {
     }
 }
 
-static bool set_mode(int fd, uint16_t mode, uint32_t value) {
+static uint8_t touch_id;
+
+static bool set_mode_once(int fd, uint8_t id, uint16_t mode, uint32_t value) {
     struct xiaomi_touch_cmd cmd;
     memset(&cmd, 0, sizeof(cmd));
+    cmd.id = id;
     cmd.mode = mode;
     cmd.value = value;
+    return ioctl(fd, XIAOMI_TOUCH_SET_MODE, &cmd) == 0;
+}
+
+static bool set_mode(int fd, uint16_t mode, uint32_t value) {
     for (int attempt = 0; attempt < 50; attempt++) {
-        if (ioctl(fd, XIAOMI_TOUCH_SET_MODE, &cmd) == 0) {
-            logmsg("mode %u = %u OK", mode, value);
+        if (set_mode_once(fd, touch_id, mode, value)) {
+            logmsg("mode %u = %u OK (id %u)", mode, value, touch_id);
             return true;
         }
         if (attempt == 0) {
@@ -80,6 +87,22 @@ static bool set_mode(int fd, uint16_t mode, uint32_t value) {
         usleep(100 * 1000);
     }
     logmsg("mode %u = %u FAILED after retries: %s", mode, value, strerror(errno));
+    return false;
+}
+
+// The framework compares the client id byte against its common-data id
+// for this open ("client id is not equal common data id" -> -EPERM);
+// the HAL discovers it at runtime. Scan for the accepting id.
+static bool find_touch_id(int fd) {
+    for (int id = 0; id < 16; id++) {
+        if (set_mode_once(fd, (uint8_t)id, 1011, 120)) {
+            touch_id = (uint8_t)id;
+            logmsg("found touch id %d via mode 1011", id);
+            return true;
+        }
+        logmsg("id %d rejected: %s", id, strerror(errno));
+        usleep(50 * 1000);
+    }
     return false;
 }
 
@@ -109,8 +132,13 @@ int main(void) {
     }
     logmsg("opened %s", DEV_PATH);
 
-    // Android HAL boot sequence (dmesg-observed).
-    set_mode(fd, 1011, 120);
+    // Discover the framework's common-data id, then replay the Android
+    // HAL boot sequence (dmesg-observed). 1011 is sent by the scan.
+    if (!find_touch_id(fd)) {
+        logmsg("no acceptable touch id; giving up");
+        close(fd);
+        return 1;
+    }
     set_mode(fd, 1004, 1);
     set_mode(fd, 1103, 1);
     usleep(350 * 1000);  // hal-init fwupg work runs in this window
