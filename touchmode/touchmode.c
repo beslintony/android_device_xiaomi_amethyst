@@ -225,8 +225,10 @@ int main(void) {
     // before the remaining HAL modes (Android sends 1071/1000 after it).
     dump_path("/proc/tp_lockdown_info");
     write_path("/sys/class/touch/touch_dev/suspend_state", "0");
+    // Store handler strips the last byte (assumes echo-style newline);
+    // without it the name truncates to "...00.bi" and request fails.
     write_path("/sys/bus/spi/devices/spi0.0/fts_force_upgrade",
-               "focaltech_ts_fw_tianma_00.bin");
+               "focaltech_ts_fw_tianma_00.bin\n");
     usleep(350 * 1000);
     set_mode(fd, 1071, 1);
     usleep(100 * 1000);

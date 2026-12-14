@@ -27,6 +27,8 @@ recovery_only(`
     allow recovery proc_tp_lockdown:file r_file_perms;
     allow recovery sysfs_touch_suspend:file rw_file_perms;
     allow recovery sysfs:file { open read write getattr };
+    allow recovery sysfs_wakeup:dir r_dir_perms;
+    allow recovery sysfs:dir { search open read getattr };
 ')
 
 # Recovery's BatteryMonitor, health HAL, and pd-mapper read the real fuel gauge,
