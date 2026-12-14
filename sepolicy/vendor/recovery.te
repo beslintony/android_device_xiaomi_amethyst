@@ -1,13 +1,6 @@
 # Allow recovery (libfs_mgr) to read /sys/fs/f2fs/features/linear_lookup
 recovery_only(`r_dir_file(recovery, sysfs_fs_f2fs)')
 
-# AmethystOS recovery adbd keeps root (packages/modules/adb patch 0007):
-# allow the adbd->su dyntransition that upstream gates to
-# userdebug_or_eng, so setcon(u:r:su:s0) does not FATAL adbd on user builds.
-recovery_only(`
-    allow adbd su:process dyntransition;
-')
-
 # Recovery's BatteryMonitor, health HAL, and pd-mapper read the real fuel gauge,
 # USB charging state, and modem firmware JSONs rather than the 100% fallback.
 recovery_only(`
