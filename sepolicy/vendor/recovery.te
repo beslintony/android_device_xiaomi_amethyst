@@ -7,6 +7,9 @@ recovery_only(`r_dir_file(recovery, sysfs_fs_f2fs)')
 recovery_only(`
     allow recovery metadata_file:dir { getattr search mounton create_dir_perms };
     allow recovery metadata_file:file create_file_perms;
+    # Agent-readable /tmp log mirrors: allow relabeling our own exports
+    # to the plain tmpfs type so shell-user adb can pull them.
+    allow recovery tmpfs:file relabelto;
 ')
 
 # Recovery's BatteryMonitor, health HAL, and pd-mapper read the real fuel gauge,
