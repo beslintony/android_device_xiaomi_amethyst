@@ -59,7 +59,6 @@ service touch_init /system/bin/touchmode
     group root
     seclabel u:r:recovery:s0
     disabled
-    oneshot
 
 on boot
     # Load touch drivers late: focaltech probe needs the PMIC gpiochip

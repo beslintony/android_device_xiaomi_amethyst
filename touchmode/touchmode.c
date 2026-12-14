@@ -17,13 +17,18 @@
 // /dev/xiaomi-touch. Runs as a oneshot init service in the recovery
 // domain; logs to /tmp/touchmode.log for agent debugging over adb.
 
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <linux/input.h>
+#include <poll.h>
+#include <sys/mman.h>
 #include <sys/stat.h>
 #include <stdarg.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
 #include <time.h>
@@ -52,6 +57,11 @@ struct xiaomi_touch_cmd {
 // open() leaves the per-open common-data id at 0xFF and mode ioctls fail
 // -EPERM ("client id is not equal common data id") until this binds it.
 #define XIAOMI_TOUCH_BIND_ID 0x40005403UL
+// THP frame-ring ioctls (xiaomi_touch_dev_ioctl nr 1/2/4), encodings
+// verified against libtouchreport_hal.so's xiaomi_touch_ioctl wrapper.
+#define XIAOMI_GET_PARAM 0x80d65401UL   // _IOR('T',1,214)
+#define XIAOMI_SELECT_AREA 0x40005402UL  // _IOW('T',2,0), arg=1 frame area
+#define XIAOMI_GET_FRAME 0x80005404UL   // _IOR('T',4,0), returns slot idx
 #define DEV_PATH "/dev/xiaomi-touch"
 #define LOG_PATH "/tmp/touchmode.log"
 
@@ -158,6 +168,282 @@ static void dump_path(const char* path) {
     logmsg("%s = %s", path, buf);
 }
 
+// ---------------------------------------------------------------------------
+// Minimal THP frame decoder (recovery substitute for the Android HAL).
+//
+// The FT3683G firmware only emits THP raw frames (kernel normal parser
+// rejects them as "unknown touch event(5)"); Android decodes them in
+// libtouchreport_hal.so and writes input events to the evdev node.
+// Recovery has no HAL, so this daemon: polls the xiaomi_touch frame ring
+// (mmap area 1), baseline-subtracts the 17x38 mutual array, finds touch
+// components, and injects ABS_MT events into focaltech_ts evdev.
+//
+// Frame slot: 8192-byte stride, THP frame at slot+0x18 (24-byte kernel
+// metadata header precedes it). Mutual array: 646 BE u16 at frame+0x40.
+// ---------------------------------------------------------------------------
+
+#define THP_ROWS 17
+#define THP_COLS 38
+#define THP_NODES (THP_ROWS * THP_COLS)  // 646
+#define FRAME_SLOTS 10
+#define SLOT_STRIDE 8192
+#define FRAME_MAP_SIZE (FRAME_SLOTS * SLOT_STRIDE)
+
+// Node->display mapping from o16u_fts_thp_config_00.ini (default_mapping).
+static const int kMapX[THP_ROWS] = {36, 108, 179, 251, 323, 395, 466, 538, 610,
+                                    682, 754, 825, 897, 969, 1041, 1112, 1184};
+static const int kMapY[THP_COLS] = {36,  107, 178, 250, 321, 393, 464, 535, 607, 678,
+                                    749, 821, 892, 963, 1035, 1106, 1178, 1249, 1320, 1392,
+                                    1463, 1534, 1606, 1677, 1749, 1820, 1891, 1963, 2034, 2105,
+                                    2177, 2248, 2319, 2391, 2462, 2534, 2605, 2676};
+#define EV_MAX_X 121999
+#define EV_MAX_Y 271199
+
+static uint16_t be16(const uint8_t* p) { return (uint16_t)((p[0] << 8) | p[1]); }
+
+static int interp(const int* table, int n, double f) {
+    if (f <= 0) return table[0];
+    if (f >= n - 1) return table[n - 1];
+    int i = (int)f;
+    double frac = f - i;
+    return (int)(table[i] + (table[i + 1] - table[i]) * frac + 0.5);
+}
+
+static int open_evdev_by_name(const char* want) {
+    for (int attempt = 0; attempt < 100; attempt++) {
+        for (int n = 0; n < 16; n++) {
+            char name_path[128], dev_path[64], name[64] = {0};
+            snprintf(name_path, sizeof(name_path), "/sys/class/input/event%d/device/name", n);
+            FILE* f = fopen(name_path, "r");
+            if (!f) continue;
+            char* got = fgets(name, sizeof(name), f);
+            fclose(f);
+            if (!got) continue;
+            name[strcspn(name, "\n")] = 0;
+            if (strcmp(name, want) == 0) {
+                snprintf(dev_path, sizeof(dev_path), "/dev/input/event%d", n);
+                int fd = open(dev_path, O_WRONLY);
+                if (fd >= 0) {
+                    logmsg("evdev %s (%s) opened", dev_path, want);
+                    return fd;
+                }
+                logmsg("open %s: %s", dev_path, strerror(errno));
+            }
+        }
+        usleep(200 * 1000);
+    }
+    return -1;
+}
+
+struct slot_state {
+    bool active;
+    int tracking_id;
+    int x, y;  // evdev units
+};
+
+struct touchpoint {
+    int x, y;  // evdev units
+};
+
+static void emit_ev(struct input_event* evs, int* n, int type, int code, int value) {
+    evs[*n].type = type;
+    evs[*n].code = code;
+    evs[*n].value = value;
+    (*n)++;
+}
+
+static int run_decoder(int fd) {
+    uint8_t param[214];
+    memset(param, 0, sizeof(param));
+    if (ioctl(fd, XIAOMI_GET_PARAM, param) != 0) {
+        logmsg("get param: %s (continuing with defaults)", strerror(errno));
+    } else {
+        logmsg("param: xres=%d yres=%d super=%d frame_page=%d frame_buf=%d", be16(param),
+               be16(param + 2), param[8], param[9], param[10]);
+    }
+    if (ioctl(fd, XIAOMI_SELECT_AREA, (void*)(uintptr_t)1) != 0) {
+        logmsg("select frame area: %s", strerror(errno));
+        return 1;
+    }
+    uint8_t* ring = mmap(NULL, FRAME_MAP_SIZE, PROT_READ, MAP_SHARED, fd, 0);
+    if (ring == MAP_FAILED) {
+        logmsg("mmap frame ring: %s", strerror(errno));
+        return 1;
+    }
+    int evfd = open_evdev_by_name("focaltech_ts");
+    if (evfd < 0) {
+        logmsg("focaltech_ts evdev not found");
+        return 1;
+    }
+    logmsg("decoder running (mmap=%d evfd=%d)", FRAME_MAP_SIZE, evfd);
+
+    static int32_t baseline[THP_NODES];
+    static int16_t raw[THP_NODES];
+    static int32_t diff[THP_NODES];
+    bool have_baseline = false;
+    struct slot_state slots[10] = {{.tracking_id = -1}};
+    // init tracking ids to -1 (struct init above only sets element 0 via
+    // designated init of first member; do it explicitly)
+    for (int i = 0; i < 10; i++) slots[i].tracking_id = -1;
+    int next_tracking_id = 100;
+    unsigned long frame_count = 0;
+
+    struct pollfd pfd = {.fd = fd, .events = POLLPRI};
+    for (;;) {
+        int pr = poll(&pfd, 1, -1);
+        if (pr < 0 && errno == EINTR) continue;
+        if (pr < 0) {
+            logmsg("poll: %s", strerror(errno));
+            usleep(50 * 1000);
+            continue;
+        }
+        long idx;
+        while ((idx = ioctl(fd, XIAOMI_GET_FRAME, NULL)) >= 0) {
+            if (idx >= FRAME_SLOTS) continue;
+            const uint8_t* F = ring + idx * SLOT_STRIDE + 0x18;
+            // Soft header sanity: body length must cover the mutual array.
+            uint16_t body_len = be16(F + 0x2c);
+            if (body_len < 0x40 + 2 * THP_NODES) continue;
+            for (int i = 0; i < THP_NODES; i++) raw[i] = (int16_t)be16(F + 0x40 + 2 * i);
+            if (!have_baseline) {
+                for (int i = 0; i < THP_NODES; i++) baseline[i] = raw[i];
+                have_baseline = true;
+                logmsg("baseline captured");
+                continue;
+            }
+            int32_t maxdiff = 0;
+            for (int i = 0; i < THP_NODES; i++) {
+                diff[i] = (int32_t)raw[i] - baseline[i];
+                if (diff[i] > maxdiff) maxdiff = diff[i];
+            }
+            // Connected components over diff>150 seeded by diff>220 peaks.
+            struct touchpoint pts[10];
+            int npts = 0;
+            static uint8_t visited[THP_NODES];
+            memset(visited, 0, sizeof(visited));
+            for (int s = 0; s < THP_NODES && npts < 10; s++) {
+                if (visited[s] || diff[s] <= 220) continue;
+                // BFS
+                int stack[THP_NODES], sp = 0;
+                double wsum = 0, rsum = 0, csum = 0;
+                int cnt = 0;
+                stack[sp++] = s;
+                visited[s] = 1;
+                while (sp > 0) {
+                    int cur = stack[--sp];
+                    int r = cur / THP_COLS, c = cur % THP_COLS;
+                    double w = (double)diff[cur];
+                    wsum += w;
+                    rsum += w * r;
+                    csum += w * c;
+                    cnt++;
+                    const int dr[4] = {-1, 1, 0, 0}, dc[4] = {0, 0, -1, 1};
+                    for (int k = 0; k < 4; k++) {
+                        int nr = r + dr[k], nc = c + dc[k];
+                        if (nr < 0 || nr >= THP_ROWS || nc < 0 || nc >= THP_COLS) continue;
+                        int ni = nr * THP_COLS + nc;
+                        if (!visited[ni] && diff[ni] > 150) {
+                            visited[ni] = 1;
+                            stack[sp++] = ni;
+                        }
+                    }
+                }
+                if (cnt < 3 || wsum <= 0) continue;
+                double row_f = rsum / wsum, col_f = csum / wsum;
+                int x = interp(kMapX, THP_ROWS, row_f) * 100;
+                int y = interp(kMapY, THP_COLS, col_f) * 100;
+                if (x < 0) x = 0;
+                if (x > EV_MAX_X) x = EV_MAX_X;
+                if (y < 0) y = 0;
+                if (y > EV_MAX_Y) y = EV_MAX_Y;
+                pts[npts].x = x;
+                pts[npts].y = y;
+                npts++;
+            }
+            if (npts == 0) {
+                // No touch: slowly track baseline drift.
+                for (int i = 0; i < THP_NODES; i++) baseline[i] += (raw[i] - baseline[i]) >> 4;
+            }
+            // Match points to slots (nearest neighbour), emit HAL-style events.
+            struct input_event evs[128];
+            int nev = 0;
+            bool used[10] = {false};
+            uint32_t bitmap_before = 0;
+            for (int i = 0; i < 10; i++)
+                if (slots[i].active) bitmap_before |= (1u << i);
+            for (int p = 0; p < npts; p++) {
+                int best = -1;
+                long bestd = 1L << 60;
+                for (int i = 0; i < 10; i++) {
+                    if (!slots[i].active || used[i]) continue;
+                    long dx = slots[i].x - pts[p].x, dy = slots[i].y - pts[p].y;
+                    long d = dx * dx + dy * dy;
+                    if (d < bestd) {
+                        bestd = d;
+                        best = i;
+                    }
+                }
+                int slot;
+                if (best >= 0 && bestd < 300L * 100 * 300 * 100) {
+                    slot = best;
+                } else {
+                    slot = -1;
+                    for (int i = 0; i < 10; i++)
+                        if (!slots[i].active) {
+                            slot = i;
+                            break;
+                        }
+                    if (slot < 0) continue;
+                }
+                bool was_active = slots[slot].active;
+                emit_ev(evs, &nev, EV_ABS, ABS_MT_SLOT, slot);
+                if (!was_active && bitmap_before == 0) {
+                    emit_ev(evs, &nev, EV_ABS, ABS_MT_TOOL_TYPE, 0);
+                    emit_ev(evs, &nev, EV_KEY, BTN_TOUCH, 1);
+                    emit_ev(evs, &nev, EV_KEY, BTN_TOOL_FINGER, 1);
+                }
+                if (!was_active) {
+                    slots[slot].tracking_id = next_tracking_id++;
+                    if (next_tracking_id < 0) next_tracking_id = 100;
+                    emit_ev(evs, &nev, EV_ABS, ABS_MT_TRACKING_ID, slots[slot].tracking_id);
+                }
+                emit_ev(evs, &nev, EV_ABS, ABS_MT_PRESSURE, 1);
+                emit_ev(evs, &nev, EV_ABS, ABS_MT_POSITION_X, pts[p].x);
+                emit_ev(evs, &nev, EV_ABS, ABS_MT_POSITION_Y, pts[p].y);
+                slots[slot].active = true;
+                slots[slot].x = pts[p].x;
+                slots[slot].y = pts[p].y;
+                used[slot] = true;
+            }
+            uint32_t bitmap_after = 0;
+            for (int i = 0; i < 10; i++)
+                if (slots[i].active) bitmap_after |= (1u << i);
+            for (int i = 0; i < 10; i++) {
+                if (slots[i].active && !used[i]) {
+                    emit_ev(evs, &nev, EV_ABS, ABS_MT_SLOT, i);
+                    emit_ev(evs, &nev, EV_ABS, ABS_MT_TRACKING_ID, -1);
+                    slots[i].active = false;
+                    slots[i].tracking_id = -1;
+                    bitmap_after &= ~(1u << i);
+                }
+            }
+            if (bitmap_before != 0 && bitmap_after == 0) {
+                emit_ev(evs, &nev, EV_KEY, BTN_TOUCH, 0);
+                emit_ev(evs, &nev, EV_KEY, BTN_TOOL_FINGER, 0);
+            }
+            if (nev > 0) {
+                emit_ev(evs, &nev, EV_SYN, SYN_REPORT, 0);
+                ssize_t w = write(evfd, evs, nev * sizeof(struct input_event));
+                if (w < 0) logmsg("evdev write: %s", strerror(errno));
+            }
+            if ((++frame_count % 120) == 0) {
+                logmsg("frame %lu maxdiff=%d pts=%d", frame_count, (int)maxdiff, npts);
+            }
+        }
+    }
+    return 0;
+}
+
 int main(void) {
     log_fp = fopen(LOG_PATH, "w");
     if (log_fp) {
@@ -225,31 +511,19 @@ int main(void) {
     usleep(350 * 1000);
     set_mode(fd, 1071, 1);
     usleep(100 * 1000);
-    // Mode 1000 (htc_enter_idle) writes THP interface reg 0xA5=1; with
-    // raw mode off that leaves the IC sending THP-format frames (normal
-    // parser: "unknown touch event(5)"). Omit 1000 and explicitly
-    // program 120 Hz via mode 202=0 (reg 0x92=1) instead.
-    set_mode(fd, 202, 0);
+    set_mode(fd, 1000, 1);
     usleep(170 * 1000);
     set_mode(fd, 1103, 1);
     set_mode(fd, 1103, 1);
-    // Root cause of dead recovery touch (DeepSeek V4.1 Flash analysis):
-    // fts_fwupg_work leaves enable_touch_raw=1, so the IRQ handler takes
-    // the THP raw-data path and never calls the kernel touch parser.
-    // Android works because its HAL decodes raw frames in userspace and
-    // injects evdev events itself; recovery has no such HAL. Switch the
-    // driver to its normal kernel reporting path as the final step
-    // (after any fwupg cycle that might re-set raw mode).
-    write_path("/sys/class/touch/touch_dev/enable_touch_raw", "0");
+    // Keep THP raw mode ON: the IC firmware only emits THP frames
+    // (kernel normal parser rejects them as type 5; no host switch to
+    // legacy format exists - DeepSeek/Muse analysis). Android decodes
+    // THP in its HAL; run_decoder() below is the recovery substitute.
+    write_path("/sys/class/touch/touch_dev/enable_touch_raw", "1");
     dump_path("/sys/class/touch/touch_dev/enable_touch_raw");
-    // Clear THP interface reg 0xA5 (set by probe init / mode 1000) via
-    // the raw reg sysfs; readback via show verifies parse ("Write Reg:
-    // [A5]-[00]"). Log-only if the format is rejected.
-    // fts_wr_reg format: [mode '0'=write][reg 2hex][count 2hex][data]\n
-    write_path("/sys/bus/spi/devices/spi0.0/fts_wr_reg", "0a50100\n");
-    dump_path("/sys/bus/spi/devices/spi0.0/fts_wr_reg");
 
+    int rc = run_decoder(fd);
+    logmsg("decoder exited rc=%d", rc);
     close(fd);
-    logmsg("done");
-    return 0;
+    return rc;
 }

@@ -521,7 +521,9 @@ PRODUCT_COPY_FILES += \
     vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_goodix_thp_config_00.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_goodix_thp_config_00.ini \
     vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_goodix_thp_config_00_vendor.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_goodix_thp_config_00_vendor.ini \
     vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_goodix_thp_config_01.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_goodix_thp_config_01.ini \
-    vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_goodix_thp_config_01_vendor.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_goodix_thp_config_01_vendor.ini
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_goodix_thp_config_01_vendor.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_goodix_thp_config_01_vendor.ini \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_fts_thp_config_00.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_fts_thp_config_00.ini \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_fts_thp_config_01.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_fts_thp_config_01.ini
 
 # Built-in MindTheGapps (cinnamonbun / Android 17) + Google core Material You apps
 $(call inherit-product-if-exists, vendor/gapps/arm64/arm64-vendor.mk)
