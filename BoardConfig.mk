@@ -142,9 +142,15 @@ BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD += \
 # keys-only (volume/power) on amethyst. Both panel-vendor drivers are
 # staged; only the matching DT compatible binds. xiaomi_touch is a
 # dependency of both (dep resolution via modules.dep at loader time).
+# NOTE: goodix_core.ko deliberately excluded. Both Goodix and FocalTech
+# SPI drivers match the single "xiaomi,touch-spi" DT node; with parallel
+# module loading the Goodix driver sometimes claims it, registers a
+# platform device, returns success without an input device, and blocks
+# the real FocalTech touch (observed on device; Kimi-verified via .ko
+# strings). This device's panel is FocalTech (Tianma), so recovery
+# stages only focaltech_touch.
 TOUCH_RECOVERY_MODULES := \
     xiaomi_touch.ko \
-    goodix_core.ko \
     focaltech_touch.ko
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES += \
     $(foreach m,$(TOUCH_RECOVERY_MODULES),$(DLKM_MODULES_PATH)/$(m))
