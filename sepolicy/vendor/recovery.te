@@ -12,6 +12,10 @@ recovery_only(`
     allow recovery tmpfs:file relabelto;
 ')
 
+# Recovery shell-user adb may read the /tmp log mirrors above (agents
+# collecting diagnostics over the always-on recovery ADB).
+allow shell tmpfs:file r_file_perms;
+
 # Recovery's BatteryMonitor, health HAL, and pd-mapper read the real fuel gauge,
 # USB charging state, and modem firmware JSONs rather than the 100% fallback.
 recovery_only(`
