@@ -16,6 +16,14 @@ recovery_only(`
 # collecting diagnostics over the always-on recovery ADB).
 allow shell tmpfs:file r_file_perms;
 
+# touchmode helper (runs in the recovery domain, like vendor.pd_mapper)
+# replays the touch HAL boot-mode ioctl sequence on /dev/xiaomi-touch so
+# the FocalTech driver starts reporting touches in recovery.
+recovery_only(`
+    allow recovery touchfeature_device:chr_file rw_file_perms;
+    allowxperm recovery touchfeature_device:chr_file ioctl 0x44085400;
+')
+
 # Recovery's BatteryMonitor, health HAL, and pd-mapper read the real fuel gauge,
 # USB charging state, and modem firmware JSONs rather than the 100% fallback.
 recovery_only(`

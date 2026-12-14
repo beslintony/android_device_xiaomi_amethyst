@@ -50,6 +50,17 @@ service vendor.pd_mapper /system/bin/pd-mapper
     seclabel u:r:recovery:s0
     disabled
 
+# AmethystOS: replay the Xiaomi touch HAL boot modes (1011/1004/1103/...)
+# over /dev/xiaomi-touch after the late touch insmods below; without them
+# the FocalTech IC stays in fw-bootloader state and reports no touches.
+service touch_init /system/bin/touchmode
+    class core
+    user root
+    group root
+    seclabel u:r:recovery:s0
+    disabled
+    oneshot
+
 on boot
     # Load touch drivers late: focaltech probe needs the PMIC gpiochip
     # (pinctrl-spmi-gpio, first-stage) registered to read panel-ID GPIOs
@@ -57,6 +68,7 @@ on boot
     # bailed with "panel is not tianma" (see BoardConfig note).
     insmod /lib/modules/xiaomi_touch.ko
     insmod /lib/modules/focaltech_touch.ko
+    start touch_init
     wait /dev/block/platform/soc/${ro.boot.bootdevice} 10
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
     write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1

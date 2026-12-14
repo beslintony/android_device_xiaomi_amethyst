@@ -39,6 +39,10 @@ PRODUCT_PACKAGES += \
     checkpoint_gc \
     otapreopt_script
 
+# AmethystOS recovery touch-mode helper: replays the touch HAL boot
+# sequence in recovery so FocalTech touch reports (see touchmode/).
+PRODUCT_PACKAGES += touchmode
+
 # API
 BOARD_SHIPPING_API_LEVEL := 34
 PRODUCT_SHIPPING_API_LEVEL := $(BOARD_SHIPPING_API_LEVEL)
