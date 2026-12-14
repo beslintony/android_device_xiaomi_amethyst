@@ -42,6 +42,10 @@ struct xiaomi_touch_cmd {
 // the kernel rejects with EINVAL (observed on device). Encoding verified
 // against libtouchreport_hal.so's xiaomi_touch_ioctl() wrapper.
 #define XIAOMI_TOUCH_SET_MODE 0x44085400UL
+// Bind step: _IOW('T', 3, 0) with arg = touch id value. The framework's
+// open() leaves the per-open common-data id at 0xFF and mode ioctls fail
+// -EPERM ("client id is not equal common data id") until this binds it.
+#define XIAOMI_TOUCH_BIND_ID 0x40005403UL
 #define DEV_PATH "/dev/xiaomi-touch"
 #define LOG_PATH "/tmp/touchmode.log"
 
@@ -90,19 +94,22 @@ static bool set_mode(int fd, uint16_t mode, uint32_t value) {
     return false;
 }
 
-// The framework compares the client id byte against its common-data id
-// for this open ("client id is not equal common data id" -> -EPERM);
-// the HAL discovers it at runtime. Scan for the accepting id.
-static bool find_touch_id(int fd) {
-    for (int id = 0; id < 16; id++) {
-        if (set_mode_once(fd, (uint8_t)id, 1011, 120)) {
-            touch_id = (uint8_t)id;
-            logmsg("found touch id %d via mode 1011", id);
+static bool bind_touch_id(int fd) {
+    // arg is the touch id passed by value (kernel: xiaomi_touch_dev_ioctl
+    // nr=3, requires id < 2 and a registered panel). This device has the
+    // single panel at id 0.
+    touch_id = 0;
+    for (int attempt = 0; attempt < 50; attempt++) {
+        if (ioctl(fd, XIAOMI_TOUCH_BIND_ID, (void*)(uintptr_t)touch_id) == 0) {
+            logmsg("bound touch id %u", touch_id);
             return true;
         }
-        logmsg("id %d rejected: %s", id, strerror(errno));
-        usleep(50 * 1000);
+        if (attempt == 0) {
+            logmsg("bind id %u: %s (retrying)", touch_id, strerror(errno));
+        }
+        usleep(100 * 1000);
     }
+    logmsg("bind id %u FAILED: %s", touch_id, strerror(errno));
     return false;
 }
 
@@ -132,13 +139,13 @@ int main(void) {
     }
     logmsg("opened %s", DEV_PATH);
 
-    // Discover the framework's common-data id, then replay the Android
-    // HAL boot sequence (dmesg-observed). 1011 is sent by the scan.
-    if (!find_touch_id(fd)) {
-        logmsg("no acceptable touch id; giving up");
+    // Bind this open to touch id 0, then replay the Android HAL boot
+    // sequence (dmesg-observed).
+    if (!bind_touch_id(fd)) {
         close(fd);
         return 1;
     }
+    set_mode(fd, 1011, 120);
     set_mode(fd, 1004, 1);
     set_mode(fd, 1103, 1);
     usleep(350 * 1000);  // hal-init fwupg work runs in this window
