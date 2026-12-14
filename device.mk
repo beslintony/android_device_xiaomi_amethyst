@@ -502,6 +502,23 @@ $(call inherit-product-if-exists, packages/apps/ViPER4AndroidFX/config.mk)
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/firmware_mnt.keep:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware_mnt/.keep
 
+# Touch firmware in the recovery ramdisk (/vendor/firmware is a ueventd
+# firmware search path). The drivers bind during first-stage module
+# loading, before /odm is mounted, so ODM-resident firmware is
+# unavailable at probe time and touch stays dead (keys-only recovery).
+PRODUCT_COPY_FILES += \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/focaltech_ts_fw_tianma_00.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/focaltech_ts_fw_tianma_00.bin \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/focaltech_ts_fw_tianma_01.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/focaltech_ts_fw_tianma_01.bin \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/goodix_firmware_csot.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/goodix_firmware_csot.bin \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/goodix_sec_firmware_csot.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/goodix_sec_firmware_csot.bin \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/goodix_cfg_group_csot.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/goodix_cfg_group_csot.bin \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/goodix_cfg_group_csot_SelfDis.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/goodix_cfg_group_csot_SelfDis.bin \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/goodix_sec_cfg_group_csot.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/goodix_sec_cfg_group_csot.bin \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_goodix_thp_config_00.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_goodix_thp_config_00.ini \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_goodix_thp_config_00_vendor.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_goodix_thp_config_00_vendor.ini \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_goodix_thp_config_01.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_goodix_thp_config_01.ini \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_goodix_thp_config_01_vendor.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_goodix_thp_config_01_vendor.ini
+
 # Built-in MindTheGapps (cinnamonbun / Android 17) + Google core Material You apps
 $(call inherit-product-if-exists, vendor/gapps/arm64/arm64-vendor.mk)
 $(call inherit-product-if-exists, vendor/amethyst-google-apps/amethyst-google-apps.mk)

@@ -138,6 +138,19 @@ BOARD_VENDOR_RAMDISK_KERNEL_MODULES += \
 BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD += \
     $(foreach m,$(ADSP_RECOVERY_MODULES),$(DLKM_MODULES_PATH)/$(m))
 
+# Touch drivers for recovery. Upstream omitted these, so recovery was
+# keys-only (volume/power) on amethyst. Both panel-vendor drivers are
+# staged; only the matching DT compatible binds. xiaomi_touch is a
+# dependency of both (dep resolution via modules.dep at loader time).
+TOUCH_RECOVERY_MODULES := \
+    xiaomi_touch.ko \
+    goodix_core.ko \
+    focaltech_touch.ko
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES += \
+    $(foreach m,$(TOUCH_RECOVERY_MODULES),$(DLKM_MODULES_PATH)/$(m))
+BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD += \
+    $(foreach m,$(TOUCH_RECOVERY_MODULES),$(DLKM_MODULES_PATH)/$(m))
+
 # Partitions
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
 BOARD_DTBOIMG_PARTITION_SIZE := 25165824
