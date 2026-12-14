@@ -8,6 +8,7 @@ package org.amethystos.parts
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
+import android.os.PowerManager
 import android.os.SystemProperties
 import android.provider.Settings
 import androidx.preference.ListPreference
@@ -254,14 +255,41 @@ class HardwareSubFragment : BaseAmethystPreferenceFragment() {
                 val kernel = runCatching {
                     File("/proc/version").readText().trim().split(" ").take(3).joinToString(" ")
                 }.getOrDefault("Linux 6.1")
-                Triple(cam, hw, kernel)
+                val cycles = runCatching {
+                    File("/sys/class/power_supply/battery/cycle_count").readText().trim().toIntOrNull()
+                }.getOrNull()
+                Triple(cam, hw, kernel) to cycles
             },
-            onUi = { (cam, hw, kernel) ->
+            onUi = { (triple, cycles) ->
+                val (cam, hw, kernel) = triple
                 findPreference<Preference>("amethyst_camera_sensors")?.summary = cam
                 findPreference<Preference>("amethyst_about_hardware")?.summary = hw
                 findPreference<Preference>("amethyst_about_kernel")?.summary = kernel
+                findPreference<Preference>("amethyst_battery_health")?.summary =
+                    cycles?.let { getString(R.string.battery_cycles_fmt, it) } ?: "n/a"
             },
         )
+
+        findPreference<Preference>("amethyst_power_reboot_recovery")?.setOnPreferenceClickListener {
+            confirmReboot(R.string.power_reboot_recovery_title, "recovery")
+            true
+        }
+        findPreference<Preference>("amethyst_power_reboot_bootloader")?.setOnPreferenceClickListener {
+            confirmReboot(R.string.power_reboot_bootloader_title, "bootloader")
+            true
+        }
+    }
+
+    private fun confirmReboot(titleResId: Int, mode: String) {
+        val ctx = requireContext()
+        AlertDialog.Builder(ctx)
+            .setTitle(titleResId)
+            .setMessage(R.string.power_reboot_confirm)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                runCatching { ctx.getSystemService(PowerManager::class.java)?.reboot(mode) }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 }
 

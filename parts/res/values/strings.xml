@@ -79,6 +79,12 @@
     <string name="category_hardware">Hardware &amp; sensors</string>
     <string name="camera_sensors_title">Detected Camera2 sensors</string>
     <string name="about_hardware_title">Hardware &amp; sensors</string>
+    <string name="battery_health_title">Battery cycles</string>
+    <string name="battery_cycles_fmt">Cycle count: %1$d</string>
+    <string name="category_power">Power</string>
+    <string name="power_reboot_recovery_title">Reboot to recovery</string>
+    <string name="power_reboot_bootloader_title">Reboot to bootloader</string>
+    <string name="power_reboot_confirm">The device will reboot now. Continue?</string>
 
     <string name="category_desk">AmethystOS Desk</string>
     <string name="desk_tile_subtitle">Wireless Cast</string>

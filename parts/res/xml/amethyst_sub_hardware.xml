@@ -15,6 +15,21 @@
             android:key="amethyst_about_hardware"
             android:title="@string/about_hardware_title"
             android:selectable="false" />
+
+        <Preference
+            android:key="amethyst_battery_health"
+            android:title="@string/battery_health_title"
+            android:selectable="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/category_power">
+        <Preference
+            android:key="amethyst_power_reboot_recovery"
+            android:title="@string/power_reboot_recovery_title" />
+
+        <Preference
+            android:key="amethyst_power_reboot_bootloader"
+            android:title="@string/power_reboot_bootloader_title" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/category_about">

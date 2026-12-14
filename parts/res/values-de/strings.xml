@@ -79,6 +79,12 @@
     <string name="category_hardware">Hardware &amp; Sensoren</string>
     <string name="camera_sensors_title">Erkannte Camera2-Sensoren</string>
     <string name="about_hardware_title">Hardware &amp; Sensoren</string>
+    <string name="battery_health_title">Akkuzyklen</string>
+    <string name="battery_cycles_fmt">Zyklenzahl: %1$d</string>
+    <string name="category_power">Power</string>
+    <string name="power_reboot_recovery_title">Neustart in Recovery</string>
+    <string name="power_reboot_bootloader_title">Neustart in Bootloader</string>
+    <string name="power_reboot_confirm">Das Gerät wird jetzt neu gestartet. Fortfahren?</string>
 
     <string name="category_desk">AmethystOS Desk</string>
     <string name="desk_tile_subtitle">Kabelloses Display</string>
