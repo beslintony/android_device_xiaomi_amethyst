@@ -120,6 +120,44 @@ static bool bind_touch_id(int fd) {
     return false;
 }
 
+static void write_path(const char* path, const char* payload) {
+    for (int attempt = 0; attempt < 10; attempt++) {
+        int pfd = open(path, O_WRONLY);
+        if (pfd >= 0) {
+            ssize_t n = write(pfd, payload, strlen(payload));
+            int saved = errno;
+            close(pfd);
+            if (n == (ssize_t)strlen(payload)) {
+                logmsg("wrote '%s' to %s", payload, path);
+                return;
+            }
+            logmsg("write %s: %s (retrying)", path, strerror(saved));
+            errno = saved;
+        } else if (attempt == 0) {
+            logmsg("open %s for write: %s (retrying)", path, strerror(errno));
+        }
+        usleep(200 * 1000);
+    }
+    logmsg("write %s FAILED: %s", path, strerror(errno));
+}
+
+static void dump_path(const char* path) {
+    char buf[256];
+    int pfd = open(path, O_RDONLY);
+    if (pfd < 0) {
+        logmsg("open %s for read: %s", path, strerror(errno));
+        return;
+    }
+    ssize_t n = read(pfd, buf, sizeof(buf) - 1);
+    close(pfd);
+    if (n < 0) {
+        logmsg("read %s: %s", path, strerror(errno));
+        return;
+    }
+    buf[n] = 0;
+    logmsg("%s = %s", path, buf);
+}
+
 int main(void) {
     log_fp = fopen(LOG_PATH, "w");
     if (log_fp) {
@@ -180,7 +218,16 @@ int main(void) {
         }
     }
     set_mode(fd, 1103, 1);
-    usleep(350 * 1000);  // hal-init fwupg work runs in this window
+    // Android toucheventcheck (tpevent domain) acts at ~13.1s, right
+    // before a third synchronous fwupg cycle; its allowed touch surface
+    // is: read /proc/tp_lockdown_info, write suspend_state, rw
+    // /dev/xiaomi-touch. Try each candidate trigger the IC may wait on
+    // before the remaining HAL modes (Android sends 1071/1000 after it).
+    dump_path("/proc/tp_lockdown_info");
+    write_path("/sys/class/touch/touch_dev/suspend_state", "0");
+    write_path("/sys/bus/spi/devices/spi0.0/fts_force_upgrade",
+               "focaltech_ts_fw_tianma_00.bin");
+    usleep(350 * 1000);
     set_mode(fd, 1071, 1);
     usleep(100 * 1000);
     set_mode(fd, 1000, 1);
