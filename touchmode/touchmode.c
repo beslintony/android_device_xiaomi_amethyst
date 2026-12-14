@@ -225,7 +225,11 @@ int main(void) {
     usleep(350 * 1000);
     set_mode(fd, 1071, 1);
     usleep(100 * 1000);
-    set_mode(fd, 1000, 1);
+    // Mode 1000 (htc_enter_idle) writes THP interface reg 0xA5=1; with
+    // raw mode off that leaves the IC sending THP-format frames (normal
+    // parser: "unknown touch event(5)"). Omit 1000 and explicitly
+    // program 120 Hz via mode 202=0 (reg 0x92=1) instead.
+    set_mode(fd, 202, 0);
     usleep(170 * 1000);
     set_mode(fd, 1103, 1);
     set_mode(fd, 1103, 1);
@@ -238,6 +242,11 @@ int main(void) {
     // (after any fwupg cycle that might re-set raw mode).
     write_path("/sys/class/touch/touch_dev/enable_touch_raw", "0");
     dump_path("/sys/class/touch/touch_dev/enable_touch_raw");
+    // Clear THP interface reg 0xA5 (set by probe init / mode 1000) via
+    // the raw reg sysfs; readback via show verifies parse ("Write Reg:
+    // [A5]-[00]"). Log-only if the format is rejected.
+    write_path("/sys/bus/spi/devices/spi0.0/fts_wr_reg", "a5 00");
+    dump_path("/sys/bus/spi/devices/spi0.0/fts_wr_reg");
 
     close(fd);
     logmsg("done");
