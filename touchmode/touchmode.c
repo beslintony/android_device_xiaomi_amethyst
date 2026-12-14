@@ -154,6 +154,31 @@ int main(void) {
     }
     set_mode(fd, 1011, 120);
     set_mode(fd, 1004, 1);
+    // Android HAL writes its version string to /proc/tp_fw_version right
+    // after mode 1004 (proc_tp_write:179). The hal-init delayed fwupg
+    // work apparently requires this stash to be non-empty: without it
+    // the third fwupg cycle (exit-bootloader into work mode) never ran
+    // in recovery and the IC never sensed touches.
+    {
+        static const char hal_version[] =
+            "core-24.08.22.001;hal-24.09.26.001;Focal-O16U-alg-24.12.13.001;"
+            "ini-2025.02.08.001";
+        for (int attempt = 0; attempt < 50; attempt++) {
+            int pfd = open("/proc/tp_fw_version", O_WRONLY);
+            if (pfd >= 0) {
+                ssize_t n = write(pfd, hal_version, strlen(hal_version));
+                close(pfd);
+                if (n == (ssize_t)strlen(hal_version)) {
+                    logmsg("wrote hal version to /proc/tp_fw_version");
+                    break;
+                }
+                if (attempt == 0) logmsg("tp_fw_version write: %s (retrying)", strerror(errno));
+            } else if (attempt == 0) {
+                logmsg("open /proc/tp_fw_version: %s (retrying)", strerror(errno));
+            }
+            usleep(100 * 1000);
+        }
+    }
     set_mode(fd, 1103, 1);
     usleep(350 * 1000);  // hal-init fwupg work runs in this window
     set_mode(fd, 1071, 1);

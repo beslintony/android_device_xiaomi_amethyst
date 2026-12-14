@@ -23,6 +23,7 @@ recovery_only(`
     allow recovery touchfeature_device:chr_file rw_file_perms;
     allowxperm recovery touchfeature_device:chr_file ioctl 0x44085400;
     allowxperm recovery touchfeature_device:chr_file ioctl 0x40005403;
+    allow recovery proc_tp_file:file { open read write getattr };
 ')
 
 # Recovery's BatteryMonitor, health HAL, and pd-mapper read the real fuel gauge,
