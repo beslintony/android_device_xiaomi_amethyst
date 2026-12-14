@@ -23,17 +23,14 @@ $(call inherit-product, hardware/qcom-caf/common/common.mk)
 # A/B
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_vendor_ramdisk.mk)
 
-AB_OTA_POSTINSTALL_CONFIG += \
-    RUN_POSTINSTALL_system=true \
-    POSTINSTALL_PATH_system=system/bin/otapreopt_script \
-    FILESYSTEM_TYPE_system=erofs \
-    POSTINSTALL_OPTIONAL_system=true
-
-AB_OTA_POSTINSTALL_CONFIG += \
-    RUN_POSTINSTALL_vendor=true \
-    POSTINSTALL_PATH_vendor=bin/checkpoint_gc \
-    FILESYSTEM_TYPE_vendor=erofs \
-    POSTINSTALL_OPTIONAL_vendor=true
+# EXPERIMENT: postinstall disabled for EROFS trial. On-device sideload
+# failed with kPostInstallMountError (status 63): update_engine's
+# postinstall mount of the erofs system/vendor images fails in
+# recovery context (manifest carries no filesystem_type, mount falls
+# back ext4->erofs and the erofs mount() is denied). Disabling
+# postinstall (otapreopt dexopt then happens on first boot;
+# checkpoint_gc skipped) isolates runtime EROFS boot/mount testing.
+# FILESYSTEM_TYPE_ lines above remain erofs-correct if re-enabled.
 
 PRODUCT_PACKAGES += \
     checkpoint_gc \
