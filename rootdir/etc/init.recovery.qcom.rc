@@ -55,8 +55,8 @@ on boot
     # (pinctrl-spmi-gpio, first-stage) registered to read panel-ID GPIOs
     # correctly; first-stage parallel loading raced it and the driver
     # bailed with "panel is not tianma" (see BoardConfig note).
-    modprobe xiaomi_touch
-    modprobe focaltech_touch
+    insmod /lib/modules/xiaomi_touch.ko
+    insmod /lib/modules/focaltech_touch.ko
     wait /dev/block/platform/soc/${ro.boot.bootdevice} 10
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
     write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
