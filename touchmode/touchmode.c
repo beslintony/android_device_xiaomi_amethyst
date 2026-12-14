@@ -218,17 +218,10 @@ int main(void) {
         }
     }
     set_mode(fd, 1103, 1);
-    // Android toucheventcheck (tpevent domain) acts at ~13.1s, right
-    // before a third synchronous fwupg cycle; its allowed touch surface
-    // is: read /proc/tp_lockdown_info, write suspend_state, rw
-    // /dev/xiaomi-touch. Try each candidate trigger the IC may wait on
-    // before the remaining HAL modes (Android sends 1071/1000 after it).
+    // Reading tp_lockdown_info synchronously runs a fwupg/lockdown
+    // cycle in the driver (Android toucheventcheck does the same at
+    // boot). Keep it before the remaining modes.
     dump_path("/proc/tp_lockdown_info");
-    write_path("/sys/class/touch/touch_dev/suspend_state", "0");
-    // Store handler strips the last byte (assumes echo-style newline);
-    // without it the name truncates to "...00.bi" and request fails.
-    write_path("/sys/bus/spi/devices/spi0.0/fts_force_upgrade",
-               "focaltech_ts_fw_tianma_00.bin\n");
     usleep(350 * 1000);
     set_mode(fd, 1071, 1);
     usleep(100 * 1000);
@@ -236,6 +229,15 @@ int main(void) {
     usleep(170 * 1000);
     set_mode(fd, 1103, 1);
     set_mode(fd, 1103, 1);
+    // Root cause of dead recovery touch (DeepSeek V4.1 Flash analysis):
+    // fts_fwupg_work leaves enable_touch_raw=1, so the IRQ handler takes
+    // the THP raw-data path and never calls the kernel touch parser.
+    // Android works because its HAL decodes raw frames in userspace and
+    // injects evdev events itself; recovery has no such HAL. Switch the
+    // driver to its normal kernel reporting path as the final step
+    // (after any fwupg cycle that might re-set raw mode).
+    write_path("/sys/class/touch/touch_dev/enable_touch_raw", "0");
+    dump_path("/sys/class/touch/touch_dev/enable_touch_raw");
 
     close(fd);
     logmsg("done");
