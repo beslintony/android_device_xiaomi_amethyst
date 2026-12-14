@@ -41,7 +41,7 @@ PRODUCT_PACKAGES += \
 
 # AmethystOS recovery touch-mode helper: replays the touch HAL boot
 # sequence in recovery so FocalTech touch reports (see touchmode/).
-PRODUCT_PACKAGES += touchmode
+PRODUCT_PACKAGES += touchmode.recovery
 
 # API
 BOARD_SHIPPING_API_LEVEL := 34
