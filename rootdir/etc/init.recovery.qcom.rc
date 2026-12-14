@@ -30,6 +30,11 @@ on init
     # sideloads; 200/255 wastes battery/heat for no readability gain.
     write /sys/class/backlight/panel0-backlight/brightness 140
     setprop sys.usb.configfs 1
+    # AmethystOS: recovery adbd runs unauthenticated-root so host tooling/
+    # agents get `adb shell` immediately. Must be set here (on init,
+    # before adbd can start) because ro.* props are write-once and adbd
+    # snapshots auth_required at startup; setting it later races adbd.
+    setprop ro.adb.secure.recovery 0
 
 on property:ro.boot.usbcontroller=*
     setprop sys.usb.controller ${ro.boot.usbcontroller}
