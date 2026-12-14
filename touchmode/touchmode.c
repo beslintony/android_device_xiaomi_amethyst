@@ -37,7 +37,11 @@ struct xiaomi_touch_cmd {
     uint8_t data[1024];
 };
 
-#define XIAOMI_TOUCH_SET_MODE _IOW('T', 0, sizeof(struct xiaomi_touch_cmd))
+// _IOW('T', 0, 1032) == 0x44085400. Hardcoded: bionic's _IOW() evaluates
+// the size argument as sizeof(size)==8 for a sizeof() expression, which
+// the kernel rejects with EINVAL (observed on device). Encoding verified
+// against libtouchreport_hal.so's xiaomi_touch_ioctl() wrapper.
+#define XIAOMI_TOUCH_SET_MODE 0x44085400UL
 #define DEV_PATH "/dev/xiaomi-touch"
 #define LOG_PATH "/tmp/touchmode.log"
 
