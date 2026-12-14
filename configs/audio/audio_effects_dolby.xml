@@ -76,9 +76,13 @@
         <library name="audiosphere" path="libasphere.so"/>
         <library name="quasar" path="libquasar.so"/>
         <!-- Dolby Atmos (hardware/dolby) -->
-        <library name="dap" path="libswdap.so"/>
+        <!-- Use the DSP-offloaded hardware DAP as shipped on HyperOS. The
+             software DAP (libswdap.so) spins its PregainHandler at 100% CPU
+             when attached to the global output, so it must not be used. -->
+        <library name="dap" path="libhwdap.so"/>
         <library name="dvl" path="libdlbvol.so"/>
-        <library name="spatializer" path="libspatialaudio.so"/>
+        <library name="shoebox" path="libshoebox.so"/>
+        <library name="spatializer" path="libswspatializer.so"/>
         <library name="gamedap" path="libswgamedap.so"/>
         <library name="vqe" path="libswvqe.so"/>
         <!-- ViPER4Android FX (packages/apps/ViPER4AndroidFX) -->
