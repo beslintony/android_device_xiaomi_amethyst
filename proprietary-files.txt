@@ -2858,12 +2858,14 @@ odm/etc/thermal-cgame.conf
 odm/etc/thermal-charge.conf
 odm/etc/thermal-chg-only.conf
 odm/etc/thermal-class0.conf
+odm/etc/thermal-dolbyvision.conf
 odm/etc/thermal-demo-ind-4k.conf
 odm/etc/thermal-demo-ind-camera.conf
 odm/etc/thermal-demo-ind-cclassvideo.conf
 odm/etc/thermal-demo-ind-cgame.conf
 odm/etc/thermal-demo-ind-chg-only.conf
 odm/etc/thermal-demo-ind-class0.conf
+odm/etc/thermal-demo-ind-dolbyvision.conf
 odm/etc/thermal-demo-ind-highfps.conf
 odm/etc/thermal-demo-ind-hp-mgame.conf
 odm/etc/thermal-demo-ind-hp-normal.conf
@@ -2885,6 +2887,7 @@ odm/etc/thermal-gl-cclassvideo.conf
 odm/etc/thermal-gl-cgame.conf
 odm/etc/thermal-gl-chg-only.conf
 odm/etc/thermal-gl-class0.conf
+odm/etc/thermal-gl-dolbyvision.conf
 odm/etc/thermal-gl-highfps.conf
 odm/etc/thermal-gl-hp-mgame.conf
 odm/etc/thermal-gl-hp-normal.conf
@@ -2910,6 +2913,7 @@ odm/etc/thermal-in-cclassvideo.conf
 odm/etc/thermal-in-cgame.conf
 odm/etc/thermal-in-chg-only.conf
 odm/etc/thermal-in-class0.conf
+odm/etc/thermal-in-dolbyvision.conf
 odm/etc/thermal-in-highfps.conf
 odm/etc/thermal-in-hp-mgame.conf
 odm/etc/thermal-in-hp-normal.conf

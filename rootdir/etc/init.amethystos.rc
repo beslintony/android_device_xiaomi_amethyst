@@ -21,8 +21,9 @@ on property:persist.amethystos.perf_profile=battery
     write /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us 0
     write /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us 0
     write /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us 0
-    # Xiaomi mi_thermald: sconfig 20 (cool/battery) + powersave_mode 1
-    write /sys/class/thermal/thermal_message/sconfig 20
+    # Xiaomi mi_thermald: sconfig 7 (class0 cool envelope; the old ID 20
+    # has no config file on Global stock) + powersave_mode 1
+    write /sys/class/thermal/thermal_message/sconfig 7
     write /sys/class/thermal/thermal_message/balance_mode 0
     write /sys/class/thermal/power_save/powersave_mode 1
 
@@ -39,29 +40,32 @@ on property:persist.amethystos.perf_profile=performance
     write /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us 500
     write /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us 3000
     write /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us 3000
-    # Xiaomi mi_thermald: sconfig 9 (sustained gaming/heavy)
-    write /sys/class/thermal/thermal_message/sconfig 9
+    # Xiaomi mi_thermald: sconfig 19 (mgame sustained envelope; the old
+    # ID 9 has no config file on Global stock)
+    write /sys/class/thermal/thermal_message/sconfig 19
     write /sys/class/thermal/thermal_message/balance_mode 0
     write /sys/class/thermal/power_save/powersave_mode 0
 
-# Per-app automatic thermal profile hooks (driven by ThermalProfileHelper)
+# Per-app automatic thermal profile hooks (driven by ThermalProfileHelper).
+# IDs per stock Global thermal configuration selection; only IDs with a shipped
+# thermal-gl-*.conf are used (see THERMAL-REVERSE-ENGINEERING.md).
 on property:persist.amethystos.thermal_sconfig=0
     write /sys/class/thermal/thermal_message/sconfig 0
 
-on property:persist.amethystos.thermal_sconfig=9
-    write /sys/class/thermal/thermal_message/sconfig 9
+on property:persist.amethystos.thermal_sconfig=5
+    write /sys/class/thermal/thermal_message/sconfig 5
 
-on property:persist.amethystos.thermal_sconfig=12
-    write /sys/class/thermal/thermal_message/sconfig 12
+on property:persist.amethystos.thermal_sconfig=7
+    write /sys/class/thermal/thermal_message/sconfig 7
 
-on property:persist.amethystos.thermal_sconfig=13
-    write /sys/class/thermal/thermal_message/sconfig 13
+on property:persist.amethystos.thermal_sconfig=11
+    write /sys/class/thermal/thermal_message/sconfig 11
 
-on property:persist.amethystos.thermal_sconfig=14
-    write /sys/class/thermal/thermal_message/sconfig 14
+on property:persist.amethystos.thermal_sconfig=15
+    write /sys/class/thermal/thermal_message/sconfig 15
 
-on property:persist.amethystos.thermal_sconfig=20
-    write /sys/class/thermal/thermal_message/sconfig 20
+on property:persist.amethystos.thermal_sconfig=19
+    write /sys/class/thermal/thermal_message/sconfig 19
 
 # Treble-clean bridge for Anti-flicker (DC dimming) from system_app to vendor prop
 on property:persist.amethystos.dc_dimming=true

@@ -9,7 +9,8 @@
                 "0:787200 1:787200 2:787200 3:787200 4:1056000 5:1056000 6:1056000 7:1209600",
                 "0:1017600 1:1017600 2:1017600 3:1017600 4:1190400 5:1190400 6:1190400 7:1459200",
                 "0:1344000 1:1344000 2:1344000 3:1344000 4:1401600 5:1401600 6:1401600 7:1459200",
-                "0:1804800 1:1804800 2:1804800 3:1804800 4:2400000 5:2400000 6:2400000 7:2496000"
+                "0:1804800 1:1804800 2:1804800 3:1804800 4:2400000 5:2400000 6:2400000 7:2496000",
+                "0:787200 1:787200 2:787200 3:787200 4:0 5:0 6:0 7:0"
             ],
             "DefaultIndex": 0,
             "ResetOnInit": true
@@ -100,6 +101,16 @@
             "ResetOnInit": true
         },
         {
+            "Name": "adaptiveLowFreqGold",
+            "Path": "/sys/devices/system/cpu/cpufreq/policy4/walt/adaptive_low_freq",
+            "Values": [
+                "0",
+                "1056000"
+            ],
+            "DefaultIndex": 0,
+            "ResetOnInit": true
+        },
+        {
             "Name": "sysDevicesSystemCpuCpufreqPolicy0WaltDownRateLimitUs",
             "Path": "/sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us",
             "Values": [
@@ -134,7 +145,19 @@
         {
             "PowerHint": "INTERACTION",
             "Node": "msmPerfCpuMinFreq",
-            "Value": "0:1228800 1:1228800 2:1228800 3:1228800 4:0 5:0 6:0 7:0",
+            "Value": "0:787200 1:787200 2:787200 3:787200 4:0 5:0 6:0 7:0",
+            "Duration": 120
+        },
+        {
+            "PowerHint": "INTERACTION",
+            "Node": "adaptiveHighFreqGold",
+            "Value": "1612800",
+            "Duration": 120
+        },
+        {
+            "PowerHint": "INTERACTION",
+            "Node": "adaptiveLowFreqGold",
+            "Value": "1056000",
             "Duration": 120
         },
         {

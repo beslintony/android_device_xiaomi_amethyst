@@ -46,11 +46,11 @@ object SystemTelemetry {
         val thermalSconfig = readInt("/sys/class/thermal/thermal_message/sconfig")
         val thermalLabel = when (thermalSconfig) {
             0 -> "Balanced"
-            9 -> "Performance"
-            12 -> "Camera"
-            13 -> "Dialer"
-            14 -> "Video"
-            20 -> "Battery"
+            5 -> "Phone"
+            7 -> "Battery (cool)"
+            11 -> "Video"
+            15 -> "Camera"
+            19 -> "Game"
             null -> "n/a"
             else -> "Custom ($thermalSconfig)"
         }
