@@ -5,7 +5,7 @@
 -->
 <resources>
     <string name="amethyst_parts_title">AmethystOS</string>
-    <string name="amethyst_parts_summary">Performance, display Hz, audio DSP, privacy, Desk &amp; sensors</string>
+    <string name="amethyst_parts_summary">Performance, display, audio, privacy &amp; Desk</string>
     <string name="amethyst_parts_intro">Hardware tuning, audio enhancements, privacy guards, and Desk controls tailored for Redmi Note 14 Pro+ 5G.</string>
     <string name="amethyst_parts_keywords">amethyst, performance, thermal, refresh rate, dc dimming, dolby, viper, pocket mode, usb lock, dns, desk, sensors</string>
 
@@ -14,12 +14,12 @@
     <string name="category_telemetry">Live telemetry</string>
     <string name="category_updates_backup">Updates &amp; backup</string>
 
-    <string name="nav_perf_summary">WALT profiles, thermal envelope &amp; Game Mode Auto-DND</string>
-    <string name="nav_display_summary">Per-app 60/120 Hz, anti-flicker DC dimming &amp; color gamut</string>
-    <string name="nav_audio_summary">Dolby Atmos, ViPER4Android FX &amp; routing guard</string>
-    <string name="nav_privacy_summary">Pocket mode, USB data lock, Private DNS &amp; camera gesture</string>
-    <string name="nav_hardware_summary">Camera2 sensors, OLED panel, ultrasound, IR &amp; haptics</string>
-    <string name="nav_desk_summary">Desktop windowing, wireless cast &amp; dimmed OLED remote</string>
+    <string name="nav_perf_summary">Profiles, thermals &amp; Game Mode</string>
+    <string name="nav_display_summary">Refresh rate, DC dimming &amp; colors</string>
+    <string name="nav_audio_summary">Dolby Atmos &amp; ViPER guard</string>
+    <string name="nav_privacy_summary">Pocket mode, USB lock &amp; DNS</string>
+    <string name="nav_hardware_summary">Sensors &amp; device info</string>
+    <string name="nav_desk_summary">Cast, windowing &amp; touchpad</string>
     <string name="nav_about_summary_fmt">AmethystOS %1$s · updates, kernel &amp; backup</string>
 
     <string name="category_performance">Performance &amp; thermals</string>

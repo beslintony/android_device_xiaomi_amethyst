@@ -45,12 +45,12 @@ object SystemTelemetry {
 
         val thermalSconfig = readInt("/sys/class/thermal/thermal_message/sconfig")
         val thermalLabel = when (thermalSconfig) {
-            0 -> "Balanced (0)"
-            9 -> "Performance (9)"
-            12 -> "Camera (12)"
-            13 -> "Dialer (13)"
-            14 -> "Video (14)"
-            20 -> "Battery (20)"
+            0 -> "Balanced"
+            9 -> "Performance"
+            12 -> "Camera"
+            13 -> "Dialer"
+            14 -> "Video"
+            20 -> "Battery"
             null -> "n/a"
             else -> "Custom ($thermalSconfig)"
         }
@@ -61,7 +61,7 @@ object SystemTelemetry {
             if (rate > 0f) "${rate.roundToInt()} Hz" else null
         }.getOrNull() ?: "n/a"
 
-        return "CPU: $cpu\nGPU: $gpu • Panel: $liveHz • Thermal: $thermalLabel\nBattery: $pct • $batteryTemp • $voltage • Health: $health"
+        return "CPU $cpu · GPU $gpu · $liveHz\n$batteryTemp · $pct · $voltage · $health · $thermalLabel"
     }
 
     private fun readInt(path: String): Int? =

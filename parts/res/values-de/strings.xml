@@ -5,7 +5,7 @@
 -->
 <resources>
     <string name="amethyst_parts_title">AmethystOS</string>
-    <string name="amethyst_parts_summary">Leistung, Display-Hz, Audio-DSP, Datenschutz, Desk &amp; Sensoren</string>
+    <string name="amethyst_parts_summary">Leistung, Display, Audio, Datenschutz &amp; Desk</string>
     <string name="amethyst_parts_intro">Hardware-Tuning, Audio-DSP, Datenschutz und Desk-Steuerung für das Redmi Note 14 Pro+ 5G.</string>
     <string name="amethyst_parts_keywords">amethyst, leistung, temperatur, bildwiederholrate, dc dimming, dolby, viper, taschenmodus, usb, dns, desk, sensoren</string>
 
@@ -14,12 +14,12 @@
     <string name="category_telemetry">Live-Telemetrie</string>
     <string name="category_updates_backup">Updates &amp; Backup</string>
 
-    <string name="nav_perf_summary">WALT-Profile, Temperatur &amp; Spielmodus (Auto-DND)</string>
-    <string name="nav_display_summary">60/120 Hz pro App, Anti-Flimmern &amp; Farbraum</string>
-    <string name="nav_audio_summary">Dolby Atmos, ViPER4Android FX &amp; Routing-Schutz</string>
-    <string name="nav_privacy_summary">Taschenmodus, USB-Sperre, Privates DNS &amp; Kamera-Geste</string>
-    <string name="nav_hardware_summary">Camera2-Sensoren, OLED-Panel, Ultraschall, IR &amp; Haptik</string>
-    <string name="nav_desk_summary">Desktop-Fenster, kabelloses Display &amp; OLED-Fernbedienung</string>
+    <string name="nav_perf_summary">Profile, Thermik &amp; Spielmodus</string>
+    <string name="nav_display_summary">Bildwiederholrate, DC-Dimming &amp; Farben</string>
+    <string name="nav_audio_summary">Dolby Atmos &amp; ViPER-Schutz</string>
+    <string name="nav_privacy_summary">Taschenmodus, USB-Sperre &amp; DNS</string>
+    <string name="nav_hardware_summary">Sensoren &amp; Geräteinfo</string>
+    <string name="nav_desk_summary">Cast, Fensterung &amp; Touchpad</string>
     <string name="nav_about_summary_fmt">AmethystOS %1$s · Updates, Kernel &amp; Backup</string>
 
     <string name="category_performance">Leistung &amp; Temperatur</string>

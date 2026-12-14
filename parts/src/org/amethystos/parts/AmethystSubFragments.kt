@@ -86,10 +86,14 @@ class DisplaySubFragment : BaseAmethystPreferenceFragment() {
         }
 
         val perAppRrPref = findPreference<SwitchPreferenceCompat>("amethyst_display_per_app_rr")
+        val pickerPref = findPreference<Preference>("amethyst_display_per_app_rr_picker")
         perAppRrPref?.isChecked = PerAppRefreshStore.isEnabled(ctx)
+        // The picker only makes sense while per-app rules are active.
+        pickerPref?.isEnabled = PerAppRefreshStore.isEnabled(ctx)
         perAppRrPref?.setOnPreferenceChangeListener { _, newValue ->
             val enabled = newValue as Boolean
             PerAppRefreshStore.setEnabled(ctx, enabled)
+            pickerPref?.isEnabled = enabled
             if (!enabled) {
                 // Clear the last per-app bounds before the service is torn down;
                 // otherwise a previous 120 Hz override survives the toggle.
