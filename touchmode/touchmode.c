@@ -245,7 +245,8 @@ int main(void) {
     // Clear THP interface reg 0xA5 (set by probe init / mode 1000) via
     // the raw reg sysfs; readback via show verifies parse ("Write Reg:
     // [A5]-[00]"). Log-only if the format is rejected.
-    write_path("/sys/bus/spi/devices/spi0.0/fts_wr_reg", "a500\n");
+    // fts_wr_reg format: [mode '0'=write][reg 2hex][count 2hex][data]\n
+    write_path("/sys/bus/spi/devices/spi0.0/fts_wr_reg", "0a50100\n");
     dump_path("/sys/bus/spi/devices/spi0.0/fts_wr_reg");
 
     close(fd);
