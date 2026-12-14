@@ -29,12 +29,18 @@
 #include <time.h>
 #include <unistd.h>
 
+// ABI from xiaomi_touch_set_mode_value(): id@0 (i8), cmd@1, mode@2 (u16),
+// value-count@4 (u16, HAL stores its int-count arg), value@8 (u32 — the
+// framework reads the driver value from +8, NOT +4; HAL memcpy's the
+// caller's int buffer there). Getting +8 wrong made every mode value 0
+// on device (e.g. report rate 0).
 struct xiaomi_touch_cmd {
     uint8_t id;
     uint8_t cmd;
     uint16_t mode;
+    uint16_t count;
     uint32_t value;
-    uint8_t data[1024];
+    uint8_t data[1020];
 };
 
 // _IOW('T', 0, 1032) == 0x44085400. Hardcoded: bionic's _IOW() evaluates
@@ -75,6 +81,7 @@ static bool set_mode_once(int fd, uint8_t id, uint16_t mode, uint32_t value) {
     memset(&cmd, 0, sizeof(cmd));
     cmd.id = id;
     cmd.mode = mode;
+    cmd.count = 1;
     cmd.value = value;
     return ioctl(fd, XIAOMI_TOUCH_SET_MODE, &cmd) == 0;
 }
