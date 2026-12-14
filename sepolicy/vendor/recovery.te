@@ -1,6 +1,14 @@
 # Allow recovery (libfs_mgr) to read /sys/fs/f2fs/features/linear_lookup
 recovery_only(`r_dir_file(recovery, sysfs_fs_f2fs)')
 
+# AmethystOS recovery log export/persistence: recovery may create and
+# write its log files under /metadata/recovery (upstream grants recovery
+# only getattr+mounton on metadata_file, so exports failed with EACCES).
+recovery_only(`
+    allow recovery metadata_file:dir { getattr search mounton create_dir_perms };
+    allow recovery metadata_file:file create_file_perms;
+')
+
 # Recovery's BatteryMonitor, health HAL, and pd-mapper read the real fuel gauge,
 # USB charging state, and modem firmware JSONs rather than the 100% fallback.
 recovery_only(`
