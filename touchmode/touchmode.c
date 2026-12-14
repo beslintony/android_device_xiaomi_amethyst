@@ -19,6 +19,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <sys/stat.h>
 #include <stdarg.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -80,7 +81,13 @@ static bool set_mode(int fd, uint16_t mode, uint32_t value) {
 
 int main(void) {
     log_fp = fopen(LOG_PATH, "w");
-    logmsg("start");
+    if (log_fp) {
+        // Shell-user adb must be able to read this (tmpfs type already
+        // allows it in sepolicy; default 0600 DAC would block).
+        fchmod(fileno(log_fp), 0644);
+    }
+    logmsg("start: sizeof(cmd)=%zu ioctl=0x%lx", sizeof(struct xiaomi_touch_cmd),
+           (unsigned long)XIAOMI_TOUCH_SET_MODE);
 
     // Give the late-insmodded touch probe time to register the panel.
     sleep(2);
