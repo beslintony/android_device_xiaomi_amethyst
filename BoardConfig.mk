@@ -152,9 +152,13 @@ BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD += \
 TOUCH_RECOVERY_MODULES := \
     xiaomi_touch.ko \
     focaltech_touch.ko
+# Staged into the ramdisk but loaded LATE via modprobe in
+# init.recovery.qcom.rc (on boot), NOT from modules.load.recovery:
+# focaltech_touch's probe reads panel-ID GPIOs by hardcoded global
+# GPIO numbers and bails ("panel is not tianma") if the PMIC gpiochip
+# (pinctrl-spmi-gpio) has not registered yet -- first-stage parallel
+# loading races that registration. By `on boot` the gpiochips exist.
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES += \
-    $(foreach m,$(TOUCH_RECOVERY_MODULES),$(DLKM_MODULES_PATH)/$(m))
-BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD += \
     $(foreach m,$(TOUCH_RECOVERY_MODULES),$(DLKM_MODULES_PATH)/$(m))
 
 # Partitions

@@ -51,6 +51,12 @@ service vendor.pd_mapper /system/bin/pd-mapper
     disabled
 
 on boot
+    # Load touch drivers late: focaltech probe needs the PMIC gpiochip
+    # (pinctrl-spmi-gpio, first-stage) registered to read panel-ID GPIOs
+    # correctly; first-stage parallel loading raced it and the driver
+    # bailed with "panel is not tianma" (see BoardConfig note).
+    modprobe xiaomi_touch
+    modprobe focaltech_touch
     wait /dev/block/platform/soc/${ro.boot.bootdevice} 10
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
     write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
