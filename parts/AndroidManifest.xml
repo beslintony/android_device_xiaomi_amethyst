@@ -5,8 +5,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.amethystos.parts"
-    android:versionCode="9"
-    android:versionName="0.6.2"
+    android:versionCode="10"
+    android:versionName="0.6.3"
     android:sharedUserId="android.uid.system">
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
