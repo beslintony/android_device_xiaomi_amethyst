@@ -1,3 +1,5 @@
+# AmethystOS recovery UI v2 (typed AmethystUiController)
+$(call soong_config_set_bool,recovery,amethyst_ui_v2,true)
 #
 # SPDX-FileCopyrightText: The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
