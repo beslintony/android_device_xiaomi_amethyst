@@ -364,104 +364,68 @@ static int run_decoder(int fd) {
             // to OS on 2026-12-15) - BE idle noise is ~150 maxdiff.
             for (int i = 0; i < THP_NODES; i++) raw[i] = (int16_t)be16(F + 0x40 + 2 * i);
             if (!have_baseline) {
-                // Average the first 30 frames: a single first frame can
-                // be captured mid-disturbance (fwupg/lockdown cycle).
-                static int32_t accum[THP_NODES];
-                static int accum_count;
-                for (int i = 0; i < THP_NODES; i++) accum[i] += raw[i];
-                if (++accum_count >= 30) {
-                    for (int i = 0; i < THP_NODES; i++) baseline[i] = accum[i] / 30;
-                    have_baseline = true;
-                    logmsg("baseline captured (avg30)");
-                    logmsg("hdr: proto=0x%02x sub=0x%02x len44=%d col=%d row=%d len2c=%d",
-                           F[0], F[1], be16(F + 44), F[48], F[49], be16(F + 0x2c));
-                    // Synthetic tap self-test (top-center header area,
-                    // no menu items): verifies evdev injection works.
-                    {
-                        struct input_event sev[16];
-                        int sn = 0;
-                        emit_ev(sev, &sn, EV_ABS, ABS_MT_SLOT, 0);
-                        emit_ev(sev, &sn, EV_ABS, ABS_MT_TOOL_TYPE, 0);
-                        emit_ev(sev, &sn, EV_KEY, BTN_TOUCH, 1);
-                        emit_ev(sev, &sn, EV_KEY, BTN_TOOL_FINGER, 1);
-                        emit_ev(sev, &sn, EV_ABS, ABS_MT_TRACKING_ID, 100);
-                        emit_ev(sev, &sn, EV_ABS, ABS_MT_PRESSURE, 1);
-                        emit_ev(sev, &sn, EV_ABS, ABS_MT_POSITION_X, 61000);
-                        emit_ev(sev, &sn, EV_ABS, ABS_MT_POSITION_Y, 3000);
-                        emit_ev(sev, &sn, EV_SYN, SYN_REPORT, 0);
-                        ssize_t w = write(evfd, sev, sn * sizeof(struct input_event));
-                        logmsg("synthetic down write=%zd (%s)", w, strerror(errno));
-                        usleep(120 * 1000);
-                        sn = 0;
-                        emit_ev(sev, &sn, EV_ABS, ABS_MT_SLOT, 0);
-                        emit_ev(sev, &sn, EV_ABS, ABS_MT_TRACKING_ID, -1);
-                        emit_ev(sev, &sn, EV_KEY, BTN_TOUCH, 0);
-                        emit_ev(sev, &sn, EV_KEY, BTN_TOOL_FINGER, 0);
-                        emit_ev(sev, &sn, EV_SYN, SYN_REPORT, 0);
-                        w = write(evfd, sev, sn * sizeof(struct input_event));
-                        logmsg("synthetic up write=%zd (%s)", w, strerror(errno));
-                    }
-                }
+                // First frame initializes baseline; continuous drift below
+                // converges any boot-time offset quickly (idle scan frames
+                // arrive slowly, active scan at 120 Hz).
+                for (int i = 0; i < THP_NODES; i++) baseline[i] = raw[i];
+                have_baseline = true;
+                logmsg("baseline captured (first frame)");
+                logmsg("hdr: proto=0x%02x sub=0x%02x len44=%d col=%d row=%d len2c=%d",
+                       F[0], F[1], be16(F + 44), F[48], F[49], be16(F + 0x2c));
                 continue;
             }
-            int32_t maxdiff = 0, mindiff = 0;
-            int argmax = -1;
+            int32_t maxdiff = -1000000, mindiff = 1000000;
+            int argmin = -1;
             for (int i = 0; i < THP_NODES; i++) {
                 diff[i] = (int32_t)raw[i] - baseline[i];
-                if (diff[i] > maxdiff) {
-                    maxdiff = diff[i];
-                    argmax = i;
-                }
-                if (diff[i] < mindiff) mindiff = diff[i];
-                // Drift tracking only on quiet nodes; freeze active
-                // nodes so a held finger is not absorbed (stock alg
-                // behaves the same). Persistent offset nodes still
-                // converge because their diff falls below the freeze
-                // threshold only after... guard: if |diff| < 60 update.
-                if (diff[i] > -60 && diff[i] < 60) {
-                    baseline[i] += ((int32_t)raw[i] - baseline[i]) >> 6;
+                if (diff[i] > maxdiff) maxdiff = diff[i];
+                if (diff[i] < mindiff) {
+                    mindiff = diff[i];
+                    argmin = i;
                 }
             }
-            // Self-channel witness (55 BE s16 at F+0x54c, TX38+RX17).
-            int32_t self_max = 0;
-            for (int i = 0; i < 55; i++) {
-                int16_t sv = (int16_t)be16(F + 0x54c + 2 * i);
-                int32_t ad = sv < 0 ? -(int32_t)sv : sv;
-                if (ad > self_max) self_max = ad;
+            // Finger touch decreases mutual capacitance: touch = negative
+            // diff (calibrated on device: holds gave min -700..-830 vs
+            // idle 0). Positive offsets (baseline contamination) drift
+            // away; strong negative nodes are frozen while touched.
+            for (int i = 0; i < THP_NODES; i++) {
+                if (diff[i] > -40) baseline[i] += ((int32_t)raw[i] - baseline[i]) >> 5;
             }
-            // Connected components over diff>150 seeded by diff>220 peaks.
+            // Connected components over negative diffs: seed <= -220,
+            // grow <= -100.
             struct touchpoint pts[10];
+            int psize[10], ppeak[10];
             int npts = 0;
             static uint8_t visited[THP_NODES];
             memset(visited, 0, sizeof(visited));
             for (int s = 0; s < THP_NODES && npts < 10; s++) {
-                if (visited[s] || diff[s] <= 220) continue;
-                // BFS
+                if (visited[s] || diff[s] > -220) continue;
                 int stack[THP_NODES], sp = 0;
                 double wsum = 0, rsum = 0, csum = 0;
-                int cnt = 0;
+                int cnt = 0, peak = 0;
                 stack[sp++] = s;
                 visited[s] = 1;
                 while (sp > 0) {
                     int cur = stack[--sp];
                     int r = cur / THP_COLS, c = cur % THP_COLS;
-                    double w = (double)diff[cur];
+                    double w = -(double)diff[cur];
                     wsum += w;
                     rsum += w * r;
                     csum += w * c;
                     cnt++;
+                    if (-diff[cur] > peak) peak = -diff[cur];
                     const int dr[4] = {-1, 1, 0, 0}, dc[4] = {0, 0, -1, 1};
                     for (int k = 0; k < 4; k++) {
                         int nr = r + dr[k], nc = c + dc[k];
                         if (nr < 0 || nr >= THP_ROWS || nc < 0 || nc >= THP_COLS) continue;
                         int ni = nr * THP_COLS + nc;
-                        if (!visited[ni] && diff[ni] > 150) {
+                        if (!visited[ni] && diff[ni] <= -100) {
                             visited[ni] = 1;
                             stack[sp++] = ni;
                         }
                     }
                 }
-                if (cnt < 3 || wsum <= 0) continue;
+                if (cnt < 1 || wsum <= 0) continue;
                 double row_f = rsum / wsum, col_f = csum / wsum;
                 int x = interp(kMapX, THP_ROWS, row_f) * 100;
                 int y = interp(kMapY, THP_COLS, col_f) * 100;
@@ -471,24 +435,30 @@ static int run_decoder(int fd) {
                 if (y > EV_MAX_Y) y = EV_MAX_Y;
                 pts[npts].x = x;
                 pts[npts].y = y;
+                psize[npts] = cnt;
+                ppeak[npts] = peak;
                 npts++;
             }
             {
                 static int prev_npts;
                 if (npts > 0 && prev_npts == 0) {
-                    logmsg("touch down x=%d y=%d (peak diff=%d @r%d c%d)", pts[0].x, pts[0].y,
-                           (int)maxdiff, argmax >= 0 ? argmax / THP_COLS : -1,
-                           argmax >= 0 ? argmax % THP_COLS : -1);
+                    logmsg("touch down x=%d y=%d size=%d peak=%d (min=%d @r%d c%d)", pts[0].x,
+                           pts[0].y, psize[0], ppeak[0], (int)mindiff,
+                           argmin >= 0 ? argmin / THP_COLS : -1,
+                           argmin >= 0 ? argmin % THP_COLS : -1);
+                } else if (npts == 0 && prev_npts > 0) {
+                    logmsg("touch up");
                 }
                 prev_npts = npts;
             }
-            // Persistence filter: accept a point immediately only when
-            // its peak is strong (>=400); weaker peaks must overlap the
-            // previous frame's detection (rejects 1-frame noise spikes).
+            // Persistence filter: accept a point immediately when strong
+            // (peak >= 450); weaker components must overlap the previous
+            // frame's detection (rejects 1-frame noise spikes).
             {
                 static struct touchpoint prev_pts[10];
                 static int prev_npts;
                 struct touchpoint kept[10];
+                int ksize[10], kpeak[10];
                 int nkept = 0;
                 for (int p = 0; p < npts; p++) {
                     bool persistent = false;
@@ -496,9 +466,16 @@ static int run_decoder(int fd) {
                         long dx = pts[p].x - prev_pts[q].x, dy = pts[p].y - prev_pts[q].y;
                         if (dx * dx + dy * dy < 300L * 100 * 300 * 100) persistent = true;
                     }
-                    if (persistent || maxdiff >= 400) kept[nkept++] = pts[p];
+                    if (persistent || ppeak[p] >= 450) {
+                        kept[nkept] = pts[p];
+                        ksize[nkept] = psize[p];
+                        kpeak[nkept] = ppeak[p];
+                        nkept++;
+                    }
                 }
                 memcpy(pts, kept, nkept * sizeof(struct touchpoint));
+                memcpy(psize, ksize, nkept * sizeof(int));
+                memcpy(ppeak, kpeak, nkept * sizeof(int));
                 memcpy(prev_pts, pts, nkept * sizeof(struct touchpoint));
                 prev_npts = nkept;
                 npts = nkept;
@@ -597,10 +574,18 @@ static int run_decoder(int fd) {
                     hdr_bad++;
                 }
                 if ((++frame_count % 120) == 0) {
-                    logmsg("frame %lu max=%d min=%d self=%d @(r%d c%d) pts=%d hdr ok=%lu bad=%lu",
-                           frame_count, (int)maxdiff, (int)mindiff, (int)self_max,
-                           argmax >= 0 ? argmax / THP_COLS : -1,
-                           argmax >= 0 ? argmax % THP_COLS : -1, npts, hdr_ok, hdr_bad);
+                    if (npts > 0) {
+                        logmsg("frame %lu min=%d @(r%d c%d) max=%d pts=%d p0=(%d,%d) size=%d peak=%d hdr ok=%lu bad=%lu",
+                               frame_count, (int)mindiff, argmin >= 0 ? argmin / THP_COLS : -1,
+                               argmin >= 0 ? argmin % THP_COLS : -1, (int)maxdiff, npts,
+                               pts[0].x, pts[0].y, psize[0], ppeak[0], hdr_ok, hdr_bad);
+                    } else {
+                        logmsg("frame %lu min=%d @(r%d c%d) max=%d pts=0 hdr ok=%lu bad=%lu",
+                               frame_count, (int)mindiff,
+                               argmin >= 0 ? argmin / THP_COLS : -1,
+                               argmin >= 0 ? argmin % THP_COLS : -1, (int)maxdiff, hdr_ok,
+                               hdr_bad);
+                    }
                 }
             }
         }
