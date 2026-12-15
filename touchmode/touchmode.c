@@ -445,9 +445,10 @@ static int run_decoder(int fd) {
                 ppeak[npts] = peak;
                 npts++;
             }
-            // Persistence filter: weak peaks (<450) need the same
-            // candidate in 3 consecutive frames (hit>=2) to survive;
-            // strong peaks pass immediately. Noise blips are 1-2 frames.
+            // Persistence filter: finger contacts cover several sensor
+            // nodes (size>=5); tiny edge noise blips (size 2-4) are
+            // rejected even if strong. Weak peaks (<320) need the same
+            // candidate in 3 consecutive frames (hit>=2).
             {
                 static struct touchpoint cand_pts[10];
                 static int cand_npts;
@@ -468,7 +469,7 @@ static int run_decoder(int fd) {
                     newcand[newcnt] = pts[p];
                     newhit[newcnt] = (uint8_t)(hit > 250 ? 250 : hit);
                     newcnt++;
-                    if (ppeak[p] >= 320 || hit >= 2) {
+                    if (psize[p] >= 5 && (ppeak[p] >= 320 || hit >= 2)) {
                         kept[nkept] = pts[p];
                         ksize[nkept] = psize[p];
                         kpeak[nkept] = ppeak[p];
