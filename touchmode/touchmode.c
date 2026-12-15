@@ -64,6 +64,10 @@ struct xiaomi_touch_cmd {
 #define XIAOMI_GET_PARAM 0x80d65401UL   // _IOR('T',1,214)
 #define XIAOMI_SELECT_AREA 0x40005402UL  // _IOW('T',2,0), arg=1 frame area
 #define XIAOMI_GET_FRAME 0x80005404UL   // _IOR('T',4,0), returns slot idx
+// 0 = log-only detection calibration (no point injection; synthetic
+// tap still emitted). LE misread caused phantom storm + auto-reboot
+// to OS on 2026-12-15; re-enable only after BE tap signatures tuned.
+#define DECODER_INJECT 0
 #define DEV_PATH "/dev/xiaomi-touch"
 #define LOG_PATH "/tmp/touchmode.log"
 
@@ -354,13 +358,11 @@ static int run_decoder(int fd) {
             // Soft header sanity: body length must cover the mutual array.
             uint16_t body_len = be16(F + 0x2c);
             if (body_len < 0x40 + 2 * THP_NODES) continue;
-            // Mutual array is native little-endian (HAL/alg memcpy with
-            // no byte swap; BE reading turned +-1 LSB noise into ~256
-            // spikes and real touches into large negative diffs).
-            for (int i = 0; i < THP_NODES; i++) {
-                uint16_t v = (uint16_t)F[0x40 + 2 * i] | ((uint16_t)F[0x40 + 2 * i + 1] << 8);
-                raw[i] = (int16_t)v;
-            }
+            // Mutual array is BIG-endian on the wire (HAL swaps BE->host
+            // when big_little_convert=1). LE reading produced phantom
+            // components everywhere (10 slots, random taps, auto-reboot
+            // to OS on 2026-12-15) - BE idle noise is ~150 maxdiff.
+            for (int i = 0; i < THP_NODES; i++) raw[i] = (int16_t)be16(F + 0x40 + 2 * i);
             if (!have_baseline) {
                 // Average the first 30 frames: a single first frame can
                 // be captured mid-disturbance (fwupg/lockdown cycle).
@@ -420,11 +422,10 @@ static int run_decoder(int fd) {
                     baseline[i] += ((int32_t)raw[i] - baseline[i]) >> 6;
                 }
             }
-            // Self-channel witness (55 LE s16 at F+0x54c, TX38+RX17).
+            // Self-channel witness (55 BE s16 at F+0x54c, TX38+RX17).
             int32_t self_max = 0;
             for (int i = 0; i < 55; i++) {
-                int16_t sv = (int16_t)((uint16_t)F[0x54c + 2 * i] |
-                                       ((uint16_t)F[0x54c + 2 * i + 1] << 8));
+                int16_t sv = (int16_t)be16(F + 0x54c + 2 * i);
                 int32_t ad = sv < 0 ? -(int32_t)sv : sv;
                 if (ad > self_max) self_max = ad;
             }
@@ -572,6 +573,7 @@ static int run_decoder(int fd) {
             }
             if (nev > 0) {
                 emit_ev(evs, &nev, EV_SYN, SYN_REPORT, 0);
+#if DECODER_INJECT
                 ssize_t w = write(evfd, evs, nev * sizeof(struct input_event));
                 if (w < 0 || w != (ssize_t)(nev * sizeof(struct input_event))) {
                     static bool write_logged;
@@ -580,6 +582,9 @@ static int run_decoder(int fd) {
                         write_logged = true;
                     }
                 }
+#else
+                (void)evfd;
+#endif
             }
             {
                 // Cheap header-consistency counters (kernel already
