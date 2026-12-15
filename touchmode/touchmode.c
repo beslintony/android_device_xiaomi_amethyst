@@ -388,7 +388,14 @@ static int run_decoder(int fd) {
             // idle 0). Positive offsets (baseline contamination) drift
             // away; strong negative nodes are frozen while touched.
             for (int i = 0; i < THP_NODES; i++) {
-                if (diff[i] > -40) baseline[i] += ((int32_t)raw[i] - baseline[i]) >> 5;
+                if (diff[i] > -40) {
+                    baseline[i] += ((int32_t)raw[i] - baseline[i]) >> 5;
+                } else {
+                    // Slow decay for persistent negative offsets (firmware
+                    // baseline shift after edge touches) so a phantom node
+                    // cannot stay frozen forever.
+                    baseline[i] += ((int32_t)raw[i] - baseline[i]) >> 9;
+                }
             }
             // Connected components over negative diffs: seed <= -220,
             // grow <= -100.
@@ -461,7 +468,7 @@ static int run_decoder(int fd) {
                     newcand[newcnt] = pts[p];
                     newhit[newcnt] = (uint8_t)(hit > 250 ? 250 : hit);
                     newcnt++;
-                    if (ppeak[p] >= 450 || hit >= 2) {
+                    if (ppeak[p] >= 320 || hit >= 2) {
                         kept[nkept] = pts[p];
                         ksize[nkept] = psize[p];
                         kpeak[nkept] = ppeak[p];
@@ -611,9 +618,8 @@ int main(void) {
     logmsg("start: sizeof(cmd)=%zu ioctl=0x%lx", sizeof(struct xiaomi_touch_cmd),
            (unsigned long)XIAOMI_TOUCH_SET_MODE);
 
-    // Give the late-insmodded touch probe time to register the panel.
-    sleep(2);
-
+    // Open/bind retries below wait for the late-insmodded touch probe to
+    // register the panel; no fixed startup sleep.
     int fd = -1;
     for (int attempt = 0; attempt < 100; attempt++) {
         fd = open(DEV_PATH, O_RDWR);
@@ -665,11 +671,11 @@ int main(void) {
     // cycle in the driver (Android toucheventcheck does the same at
     // boot). Keep it before the remaining modes.
     dump_path("/proc/tp_lockdown_info");
-    usleep(350 * 1000);
+    usleep(250 * 1000);
     set_mode(fd, 1071, 1);
-    usleep(100 * 1000);
+    usleep(60 * 1000);
     set_mode(fd, 1000, 1);
-    usleep(170 * 1000);
+    usleep(100 * 1000);
     set_mode(fd, 1103, 1);
     set_mode(fd, 1103, 1);
     // Keep THP raw mode ON: the IC firmware only emits THP frames
