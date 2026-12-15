@@ -24,6 +24,7 @@
 #include <poll.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <stdarg.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -255,6 +256,38 @@ static int run_decoder(int fd) {
     }
     logmsg("decoder running (mmap=%d, inject via ts_event writes)", FRAME_MAP_SIZE);
 
+    // Diagnostics bypassing the (currently failing) Save-log export:
+    // snapshot the kernel log via /dev/kmsg and inspect /metadata state
+    // (suspected full from accumulated exports).
+    int kmsg_fd = open("/dev/kmsg", O_RDONLY | O_NONBLOCK);
+    FILE* kmsg_log = fopen("/tmp/kmsg.log", "w");
+    if (kmsg_log) fchmod(fileno(kmsg_log), 0644);
+    if (kmsg_fd < 0) logmsg("open /dev/kmsg: %s", strerror(errno));
+    {
+        struct statvfs sv;
+        if (statvfs("/metadata", &sv) == 0) {
+            logmsg("metadata free=%llu total=%llu", (unsigned long long)sv.f_bfree * sv.f_bsize,
+                   (unsigned long long)sv.f_blocks * sv.f_bsize);
+        } else {
+            logmsg("statvfs /metadata: %s", strerror(errno));
+        }
+        DIR* d = opendir("/metadata/recovery");
+        if (d) {
+            struct dirent* e;
+            while ((e = readdir(d)) != nullptr) {
+                if (e->d_name[0] == '.') continue;
+                char p[256];
+                snprintf(p, sizeof(p), "/metadata/recovery/%s", e->d_name);
+                struct stat st;
+                long long sz = (stat(p, &st) == 0) ? (long long)st.st_size : -1;
+                logmsg("meta file %s size=%lld", e->d_name, sz);
+            }
+            closedir(d);
+        } else {
+            logmsg("opendir /metadata/recovery: %s", strerror(errno));
+        }
+    }
+
     static int32_t baseline[THP_NODES];
     static int16_t raw[THP_NODES];
     static int32_t diff[THP_NODES];
@@ -265,6 +298,23 @@ static int run_decoder(int fd) {
 
     struct pollfd pfd = {.fd = fd, .events = POLLPRI};
     for (;;) {
+        // Drain kernel log snapshot (diagnostics; see /tmp/kmsg.log).
+        if (kmsg_fd >= 0 && kmsg_log) {
+            char kbuf[8192];
+            ssize_t kr;
+            bool rotated = false;
+            while ((kr = read(kmsg_fd, kbuf, sizeof(kbuf))) > 0) {
+                fwrite(kbuf, 1, kr, kmsg_log);
+                if (ftell(kmsg_log) > 4 * 1024 * 1024) {
+                    fclose(kmsg_log);
+                    kmsg_log = fopen("/tmp/kmsg.log", "w");
+                    if (kmsg_log) fchmod(fileno(kmsg_log), 0644);
+                    rotated = true;
+                    break;
+                }
+            }
+            if (!rotated) fflush(kmsg_log);
+        }
         int pr = poll(&pfd, 1, -1);
         if (pr < 0 && errno == EINTR) continue;
         if (pr < 0) {
@@ -292,18 +342,6 @@ static int run_decoder(int fd) {
                     logmsg("baseline captured (avg30)");
                     logmsg("hdr: proto=0x%02x sub=0x%02x len44=%d col=%d row=%d len2c=%d",
                            F[0], F[1], be16(F + 44), F[48], F[49], be16(F + 0x2c));
-                    // Synthetic tap self-test at top-center header area
-                    // (no menu items there): verifies ts_event injection
-                    // reaches focaltech_ts evdev independent of detection.
-                    struct ts_event tap[1] = {{0, 0, 1, 61000, 3000, 0, 0}};
-                    ssize_t w = write(fd, tap, sizeof(tap));
-                    logmsg("synthetic tap down write=%zd (%s)", w, strerror(errno));
-                    usleep(120 * 1000);
-                    tap[0].state = 0;
-                    tap[0].x = 0;
-                    tap[0].y = 0;
-                    w = write(fd, tap, sizeof(tap));
-                    logmsg("synthetic tap up write=%zd (%s)", w, strerror(errno));
                 }
                 continue;
             }
