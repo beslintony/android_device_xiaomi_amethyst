@@ -26,7 +26,6 @@ recovery_only(`
     allowxperm recovery touchfeature_device:chr_file ioctl 0x80d65401;
     allowxperm recovery touchfeature_device:chr_file ioctl 0x40005402;
     allowxperm recovery touchfeature_device:chr_file ioctl 0x80005404;
-    allow recovery touchfeature_device:chr_file mmap;
     allow recovery input_device:chr_file rw_file_perms;
     allow recovery proc_tp_file:file { open read write getattr };
     allow recovery proc_tp_lockdown:file r_file_perms;

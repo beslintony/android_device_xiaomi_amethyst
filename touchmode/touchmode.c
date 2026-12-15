@@ -209,31 +209,19 @@ static int interp(const int* table, int n, double f) {
     return (int)(table[i] + (table[i + 1] - table[i]) * frac + 0.5);
 }
 
-static int open_evdev_by_name(const char* want) {
-    for (int attempt = 0; attempt < 100; attempt++) {
-        for (int n = 0; n < 16; n++) {
-            char name_path[128], dev_path[64], name[64] = {0};
-            snprintf(name_path, sizeof(name_path), "/sys/class/input/event%d/device/name", n);
-            FILE* f = fopen(name_path, "r");
-            if (!f) continue;
-            char* got = fgets(name, sizeof(name), f);
-            fclose(f);
-            if (!got) continue;
-            name[strcspn(name, "\n")] = 0;
-            if (strcmp(name, want) == 0) {
-                snprintf(dev_path, sizeof(dev_path), "/dev/input/event%d", n);
-                int fd = open(dev_path, O_WRONLY);
-                if (fd >= 0) {
-                    logmsg("evdev %s (%s) opened", dev_path, want);
-                    return fd;
-                }
-                logmsg("open %s: %s", dev_path, strerror(errno));
-            }
-        }
-        usleep(200 * 1000);
-    }
-    return -1;
-}
+// 28-byte record the HAL writes to /dev/xiaomi-touch; kernel
+// report_touch_event() consumes: +4 slot, +8 state (0=up, !=0 down),
+// +12 x, +16 y (evdev units, DT max 121999/271199). Other fields are
+// ignored by the kernel (zero them).
+struct ts_event {
+    int32_t f0;
+    int32_t slot;
+    int32_t state;
+    int32_t x;
+    int32_t y;
+    int32_t f5;
+    int32_t f6;
+};
 
 struct slot_state {
     bool active;
@@ -244,13 +232,6 @@ struct slot_state {
 struct touchpoint {
     int x, y;  // evdev units
 };
-
-static void emit_ev(struct input_event* evs, int* n, int type, int code, int value) {
-    evs[*n].type = type;
-    evs[*n].code = code;
-    evs[*n].value = value;
-    (*n)++;
-}
 
 static int run_decoder(int fd) {
     uint8_t param[214];
@@ -270,22 +251,14 @@ static int run_decoder(int fd) {
         logmsg("mmap frame ring: %s", strerror(errno));
         return 1;
     }
-    int evfd = open_evdev_by_name("focaltech_ts");
-    if (evfd < 0) {
-        logmsg("focaltech_ts evdev not found");
-        return 1;
-    }
-    logmsg("decoder running (mmap=%d evfd=%d)", FRAME_MAP_SIZE, evfd);
+    logmsg("decoder running (mmap=%d, inject via ts_event writes)", FRAME_MAP_SIZE);
 
     static int32_t baseline[THP_NODES];
     static int16_t raw[THP_NODES];
     static int32_t diff[THP_NODES];
     bool have_baseline = false;
     struct slot_state slots[10] = {{.tracking_id = -1}};
-    // init tracking ids to -1 (struct init above only sets element 0 via
-    // designated init of first member; do it explicitly)
     for (int i = 0; i < 10; i++) slots[i].tracking_id = -1;
-    int next_tracking_id = 100;
     unsigned long frame_count = 0;
 
     struct pollfd pfd = {.fd = fd, .events = POLLPRI};
@@ -364,13 +337,11 @@ static int run_decoder(int fd) {
                 // No touch: slowly track baseline drift.
                 for (int i = 0; i < THP_NODES; i++) baseline[i] += (raw[i] - baseline[i]) >> 4;
             }
-            // Match points to slots (nearest neighbour), emit HAL-style events.
-            struct input_event evs[128];
-            int nev = 0;
+            // Match points to slots (nearest neighbour), build ts_event
+            // records for kernel report_touch_event().
+            struct ts_event recs[20];
+            int nrec = 0;
             bool used[10] = {false};
-            uint32_t bitmap_before = 0;
-            for (int i = 0; i < 10; i++)
-                if (slots[i].active) bitmap_before |= (1u << i);
             for (int p = 0; p < npts; p++) {
                 int best = -1;
                 long bestd = 1L << 60;
@@ -395,46 +366,41 @@ static int run_decoder(int fd) {
                         }
                     if (slot < 0) continue;
                 }
-                bool was_active = slots[slot].active;
-                emit_ev(evs, &nev, EV_ABS, ABS_MT_SLOT, slot);
-                if (!was_active && bitmap_before == 0) {
-                    emit_ev(evs, &nev, EV_ABS, ABS_MT_TOOL_TYPE, 0);
-                    emit_ev(evs, &nev, EV_KEY, BTN_TOUCH, 1);
-                    emit_ev(evs, &nev, EV_KEY, BTN_TOOL_FINGER, 1);
-                }
-                if (!was_active) {
-                    slots[slot].tracking_id = next_tracking_id++;
-                    if (next_tracking_id < 0) next_tracking_id = 100;
-                    emit_ev(evs, &nev, EV_ABS, ABS_MT_TRACKING_ID, slots[slot].tracking_id);
-                }
-                emit_ev(evs, &nev, EV_ABS, ABS_MT_PRESSURE, 1);
-                emit_ev(evs, &nev, EV_ABS, ABS_MT_POSITION_X, pts[p].x);
-                emit_ev(evs, &nev, EV_ABS, ABS_MT_POSITION_Y, pts[p].y);
+                recs[nrec].f0 = 0;
+                recs[nrec].slot = slot;
+                recs[nrec].state = 1;
+                recs[nrec].x = pts[p].x;
+                recs[nrec].y = pts[p].y;
+                recs[nrec].f5 = 0;
+                recs[nrec].f6 = 0;
+                nrec++;
                 slots[slot].active = true;
                 slots[slot].x = pts[p].x;
                 slots[slot].y = pts[p].y;
                 used[slot] = true;
             }
-            uint32_t bitmap_after = 0;
-            for (int i = 0; i < 10; i++)
-                if (slots[i].active) bitmap_after |= (1u << i);
             for (int i = 0; i < 10; i++) {
                 if (slots[i].active && !used[i]) {
-                    emit_ev(evs, &nev, EV_ABS, ABS_MT_SLOT, i);
-                    emit_ev(evs, &nev, EV_ABS, ABS_MT_TRACKING_ID, -1);
+                    recs[nrec].f0 = 0;
+                    recs[nrec].slot = i;
+                    recs[nrec].state = 0;
+                    recs[nrec].x = 0;
+                    recs[nrec].y = 0;
+                    recs[nrec].f5 = 0;
+                    recs[nrec].f6 = 0;
+                    nrec++;
                     slots[i].active = false;
-                    slots[i].tracking_id = -1;
-                    bitmap_after &= ~(1u << i);
                 }
             }
-            if (bitmap_before != 0 && bitmap_after == 0) {
-                emit_ev(evs, &nev, EV_KEY, BTN_TOUCH, 0);
-                emit_ev(evs, &nev, EV_KEY, BTN_TOOL_FINGER, 0);
-            }
-            if (nev > 0) {
-                emit_ev(evs, &nev, EV_SYN, SYN_REPORT, 0);
-                ssize_t w = write(evfd, evs, nev * sizeof(struct input_event));
-                if (w < 0) logmsg("evdev write: %s", strerror(errno));
+            if (nrec > 0) {
+                ssize_t w = write(fd, recs, nrec * sizeof(struct ts_event));
+                if (w < 0) {
+                    static bool write_logged;
+                    if (!write_logged) {
+                        logmsg("ts_event write: %s", strerror(errno));
+                        write_logged = true;
+                    }
+                }
             }
             if ((++frame_count % 120) == 0) {
                 logmsg("frame %lu maxdiff=%d pts=%d", frame_count, (int)maxdiff, npts);
