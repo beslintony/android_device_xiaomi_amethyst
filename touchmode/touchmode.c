@@ -301,9 +301,11 @@ static int run_decoder(int fd) {
                     maxdiff = diff[i];
                     argmax = i;
                 }
-                // Track slow drift on non-peak nodes; freeze peak nodes
-                // so a real touch does not pull the baseline along.
-                if (diff[i] <= 220) baseline[i] += ((int32_t)raw[i] - baseline[i]) >> 5;
+                // Slow drift tracking on ALL nodes: a permanently offset
+                // (noisy/dead) node otherwise freezes as a phantom touch
+                // forever. >>6 absorbs offsets in ~1-2s while short
+                // recovery taps (<<1s contact) still register cleanly.
+                baseline[i] += ((int32_t)raw[i] - baseline[i]) >> 6;
             }
             // Connected components over diff>150 seeded by diff>220 peaks.
             struct touchpoint pts[10];
