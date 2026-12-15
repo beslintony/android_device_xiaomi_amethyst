@@ -290,6 +290,20 @@ static int run_decoder(int fd) {
                     for (int i = 0; i < THP_NODES; i++) baseline[i] = accum[i] / 30;
                     have_baseline = true;
                     logmsg("baseline captured (avg30)");
+                    logmsg("hdr: proto=0x%02x sub=0x%02x len44=%d col=%d row=%d len2c=%d",
+                           F[0], F[1], be16(F + 44), F[48], F[49], be16(F + 0x2c));
+                    // Synthetic tap self-test at top-center header area
+                    // (no menu items there): verifies ts_event injection
+                    // reaches focaltech_ts evdev independent of detection.
+                    struct ts_event tap[1] = {{0, 0, 1, 61000, 3000, 0, 0}};
+                    ssize_t w = write(fd, tap, sizeof(tap));
+                    logmsg("synthetic tap down write=%zd (%s)", w, strerror(errno));
+                    usleep(120 * 1000);
+                    tap[0].state = 0;
+                    tap[0].x = 0;
+                    tap[0].y = 0;
+                    w = write(fd, tap, sizeof(tap));
+                    logmsg("synthetic tap up write=%zd (%s)", w, strerror(errno));
                 }
                 continue;
             }
