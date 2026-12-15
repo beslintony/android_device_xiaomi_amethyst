@@ -239,8 +239,10 @@ static int run_decoder(int fd) {
     if (ioctl(fd, XIAOMI_GET_PARAM, param) != 0) {
         logmsg("get param: %s (continuing with defaults)", strerror(errno));
     } else {
-        logmsg("param: xres=%d yres=%d super=%d frame_page=%d frame_buf=%d", be16(param),
-               be16(param + 2), param[8], param[9], param[10]);
+        // hardware_param u16 fields are little-endian.
+        logmsg("param: xres=%d yres=%d super=%d frame_page=%d frame_buf=%d",
+               param[0] | (param[1] << 8), param[2] | (param[3] << 8), param[8], param[9],
+               param[10]);
     }
     if (ioctl(fd, XIAOMI_SELECT_AREA, (void*)(uintptr_t)1) != 0) {
         logmsg("select frame area: %s", strerror(errno));
@@ -279,15 +281,29 @@ static int run_decoder(int fd) {
             if (body_len < 0x40 + 2 * THP_NODES) continue;
             for (int i = 0; i < THP_NODES; i++) raw[i] = (int16_t)be16(F + 0x40 + 2 * i);
             if (!have_baseline) {
-                for (int i = 0; i < THP_NODES; i++) baseline[i] = raw[i];
-                have_baseline = true;
-                logmsg("baseline captured");
+                // Average the first 30 frames: a single first frame can
+                // be captured mid-disturbance (fwupg/lockdown cycle).
+                static int32_t accum[THP_NODES];
+                static int accum_count;
+                for (int i = 0; i < THP_NODES; i++) accum[i] += raw[i];
+                if (++accum_count >= 30) {
+                    for (int i = 0; i < THP_NODES; i++) baseline[i] = accum[i] / 30;
+                    have_baseline = true;
+                    logmsg("baseline captured (avg30)");
+                }
                 continue;
             }
             int32_t maxdiff = 0;
+            int argmax = -1;
             for (int i = 0; i < THP_NODES; i++) {
                 diff[i] = (int32_t)raw[i] - baseline[i];
-                if (diff[i] > maxdiff) maxdiff = diff[i];
+                if (diff[i] > maxdiff) {
+                    maxdiff = diff[i];
+                    argmax = i;
+                }
+                // Track slow drift on non-peak nodes; freeze peak nodes
+                // so a real touch does not pull the baseline along.
+                if (diff[i] <= 220) baseline[i] += ((int32_t)raw[i] - baseline[i]) >> 5;
             }
             // Connected components over diff>150 seeded by diff>220 peaks.
             struct touchpoint pts[10];
@@ -333,9 +349,14 @@ static int run_decoder(int fd) {
                 pts[npts].y = y;
                 npts++;
             }
-            if (npts == 0) {
-                // No touch: slowly track baseline drift.
-                for (int i = 0; i < THP_NODES; i++) baseline[i] += (raw[i] - baseline[i]) >> 4;
+            {
+                static int prev_npts;
+                if (npts > 0 && prev_npts == 0) {
+                    logmsg("touch down x=%d y=%d (peak diff=%d @r%d c%d)", pts[0].x, pts[0].y,
+                           (int)maxdiff, argmax >= 0 ? argmax / THP_COLS : -1,
+                           argmax >= 0 ? argmax % THP_COLS : -1);
+                }
+                prev_npts = npts;
             }
             // Match points to slots (nearest neighbour), build ts_event
             // records for kernel report_touch_event().
@@ -403,7 +424,9 @@ static int run_decoder(int fd) {
                 }
             }
             if ((++frame_count % 120) == 0) {
-                logmsg("frame %lu maxdiff=%d pts=%d", frame_count, (int)maxdiff, npts);
+                logmsg("frame %lu maxdiff=%d @(r%d c%d) pts=%d", frame_count, (int)maxdiff,
+                       argmax >= 0 ? argmax / THP_COLS : -1,
+                       argmax >= 0 ? argmax % THP_COLS : -1, npts);
             }
         }
     }
