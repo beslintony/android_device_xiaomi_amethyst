@@ -64,10 +64,9 @@ struct xiaomi_touch_cmd {
 #define XIAOMI_GET_PARAM 0x80d65401UL   // _IOR('T',1,214)
 #define XIAOMI_SELECT_AREA 0x40005402UL  // _IOW('T',2,0), arg=1 frame area
 #define XIAOMI_GET_FRAME 0x80005404UL   // _IOR('T',4,0), returns slot idx
-// 0 = log-only detection calibration (no point injection; synthetic
-// tap still emitted). LE misread caused phantom storm + auto-reboot
-// to OS on 2026-12-15; re-enable only after BE tap signatures tuned.
-#define DECODER_INJECT 0
+// 1 = inject decoded points into focaltech_ts evdev (validated: BE
+// negative-diff components, idle clean, real taps 490-920 peak).
+#define DECODER_INJECT 1
 #define DEV_PATH "/dev/xiaomi-touch"
 #define LOG_PATH "/tmp/touchmode.log"
 
@@ -439,46 +438,55 @@ static int run_decoder(int fd) {
                 ppeak[npts] = peak;
                 npts++;
             }
+            // Persistence filter: weak peaks (<450) need the same
+            // candidate in 3 consecutive frames (hit>=2) to survive;
+            // strong peaks pass immediately. Noise blips are 1-2 frames.
             {
-                static int prev_npts;
-                if (npts > 0 && prev_npts == 0) {
-                    logmsg("touch down x=%d y=%d size=%d peak=%d (min=%d @r%d c%d)", pts[0].x,
-                           pts[0].y, psize[0], ppeak[0], (int)mindiff,
-                           argmin >= 0 ? argmin / THP_COLS : -1,
-                           argmin >= 0 ? argmin % THP_COLS : -1);
-                } else if (npts == 0 && prev_npts > 0) {
-                    logmsg("touch up");
-                }
-                prev_npts = npts;
-            }
-            // Persistence filter: accept a point immediately when strong
-            // (peak >= 450); weaker components must overlap the previous
-            // frame's detection (rejects 1-frame noise spikes).
-            {
-                static struct touchpoint prev_pts[10];
-                static int prev_npts;
-                struct touchpoint kept[10];
+                static struct touchpoint cand_pts[10];
+                static int cand_npts;
+                static uint8_t cand_hit[10];
+                struct touchpoint kept[10], newcand[10];
                 int ksize[10], kpeak[10];
-                int nkept = 0;
+                int nkept = 0, newcnt = 0;
+                uint8_t newhit[10];
                 for (int p = 0; p < npts; p++) {
-                    bool persistent = false;
-                    for (int q = 0; q < prev_npts; q++) {
-                        long dx = pts[p].x - prev_pts[q].x, dy = pts[p].y - prev_pts[q].y;
-                        if (dx * dx + dy * dy < 300L * 100 * 300 * 100) persistent = true;
+                    int hit = 0;
+                    for (int q = 0; q < cand_npts; q++) {
+                        long dx = pts[p].x - cand_pts[q].x, dy = pts[p].y - cand_pts[q].y;
+                        if (dx * dx + dy * dy < 300L * 100 * 300 * 100) {
+                            hit = cand_hit[q] + 1;
+                            break;
+                        }
                     }
-                    if (persistent || ppeak[p] >= 450) {
+                    newcand[newcnt] = pts[p];
+                    newhit[newcnt] = (uint8_t)(hit > 250 ? 250 : hit);
+                    newcnt++;
+                    if (ppeak[p] >= 450 || hit >= 2) {
                         kept[nkept] = pts[p];
                         ksize[nkept] = psize[p];
                         kpeak[nkept] = ppeak[p];
                         nkept++;
                     }
                 }
+                memcpy(cand_pts, newcand, newcnt * sizeof(struct touchpoint));
+                memcpy(cand_hit, newhit, newcnt);
+                cand_npts = newcnt;
                 memcpy(pts, kept, nkept * sizeof(struct touchpoint));
                 memcpy(psize, ksize, nkept * sizeof(int));
                 memcpy(ppeak, kpeak, nkept * sizeof(int));
-                memcpy(prev_pts, pts, nkept * sizeof(struct touchpoint));
-                prev_npts = nkept;
                 npts = nkept;
+            }
+            {
+                static int prev_npts_log;
+                if (npts > 0 && prev_npts_log == 0) {
+                    logmsg("touch down x=%d y=%d size=%d peak=%d (min=%d @r%d c%d)", pts[0].x,
+                           pts[0].y, psize[0], ppeak[0], (int)mindiff,
+                           argmin >= 0 ? argmin / THP_COLS : -1,
+                           argmin >= 0 ? argmin % THP_COLS : -1);
+                } else if (npts == 0 && prev_npts_log > 0) {
+                    logmsg("touch up");
+                }
+                prev_npts_log = npts;
             }
             // Match points to slots (nearest neighbour), emit HAL-style
             // Protocol-B events to focaltech_ts evdev.
