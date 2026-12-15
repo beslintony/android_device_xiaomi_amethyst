@@ -508,6 +508,16 @@ $(call inherit-product-if-exists, packages/apps/ViPER4AndroidFX/config.mk)
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/firmware_mnt.keep:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware_mnt/.keep
 
+# Touch drivers + firmware in the recovery ramdisk. Recovery must stay
+# self-contained on every A/B slot: the touch modules were previously
+# only staged into vendor_boot, so booting recovery on slot A (whose
+# vendor_boot lacked them) failed at /dev/xiaomi-touch and fell back to
+# keys-only. Keeping the modules directly in ramdisk-recovery makes touch
+# work regardless of the slot's vendor_boot contents.
+PRODUCT_COPY_FILES += \
+    device/xiaomi/amethyst-kernel/modules/vendor_dlkm/xiaomi_touch.ko:$(TARGET_COPY_OUT_RECOVERY)/root/lib/modules/xiaomi_touch.ko \
+    device/xiaomi/amethyst-kernel/modules/vendor_dlkm/focaltech_touch.ko:$(TARGET_COPY_OUT_RECOVERY)/root/lib/modules/focaltech_touch.ko
+
 # Touch firmware in the recovery ramdisk (/vendor/firmware is a ueventd
 # firmware search path). The drivers bind during first-stage module
 # loading, before /odm is mounted, so ODM-resident firmware is
