@@ -69,6 +69,11 @@ struct xiaomi_touch_cmd {
 #define DECODER_INJECT 1
 #define DEV_PATH "/dev/xiaomi-touch"
 #define LOG_PATH "/tmp/touchmode.log"
+#define READY_PATH "/tmp/touchmode.ready"
+#define FAILED_PATH "/tmp/touchmode.failed"
+
+static char g_evdev_path[64] = "";
+static int g_abs_x_min, g_abs_x_max, g_abs_y_min, g_abs_y_max;
 
 static FILE* log_fp;
 
@@ -86,6 +91,79 @@ static void logmsg(const char* fmt, ...) {
         fprintf(log_fp, "[%5ld.%03ld] touchmode: %s\n", (long)ts.tv_sec,
                 (long)(ts.tv_nsec / 1000000), buf);
         fflush(log_fp);
+    }
+}
+
+static void write_marker_atomic(const char* path, const char* content) {
+    char tmp[256];
+    snprintf(tmp, sizeof(tmp), "%s.tmp.%d", path, (int)getpid());
+    int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+    if (fd < 0) {
+        logmsg("marker %s create failed: %s", tmp, strerror(errno));
+        return;
+    }
+    fchmod(fd, 0644);
+    size_t len = strlen(content);
+    ssize_t w = write(fd, content, len);
+    if (w != (ssize_t)len) {
+        logmsg("marker %s write failed: %s", tmp, strerror(errno));
+        close(fd);
+        unlink(tmp);
+        return;
+    }
+    close(fd);
+    if (rename(tmp, path) != 0) {
+        logmsg("marker %s rename failed: %s", path, strerror(errno));
+        unlink(tmp);
+        return;
+    }
+}
+
+static void mark_failed(const char* reason) {
+    char buf[512];
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    snprintf(buf, sizeof(buf), "version=1\npid=%d\nmonotonic=%ld.%03ld\nreason=%s\n",
+             (int)getpid(), (long)ts.tv_sec, (long)(ts.tv_nsec / 1000000), reason ? reason : "unknown");
+    logmsg("FAILED: %s", reason ? reason : "unknown");
+    write_marker_atomic(FAILED_PATH, buf);
+}
+
+static void mark_ready(void) {
+    char buf[512];
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    snprintf(buf, sizeof(buf),
+             "version=1\npid=%d\nready_monotonic=%ld.%03ld\nevdev=%s\n"
+             "abs_x_min=%d\nabs_x_max=%d\nabs_y_min=%d\nabs_y_max=%d\n",
+             (int)getpid(), (long)ts.tv_sec, (long)(ts.tv_nsec / 1000000), g_evdev_path,
+             g_abs_x_min, g_abs_x_max, g_abs_y_min, g_abs_y_max);
+    logmsg("decoder ready, writing %s", READY_PATH);
+    write_marker_atomic(READY_PATH, buf);
+}
+
+static void log_metadata_diagnostics(void) {
+    struct statvfs sv;
+    if (statvfs("/metadata", &sv) == 0) {
+        logmsg("metadata free=%llu total=%llu", (unsigned long long)sv.f_bfree * sv.f_bsize,
+               (unsigned long long)sv.f_blocks * sv.f_bsize);
+    } else {
+        logmsg("statvfs /metadata: %s", strerror(errno));
+    }
+    DIR* d = opendir("/metadata/recovery");
+    if (d) {
+        struct dirent* e;
+        while ((e = readdir(d)) != nullptr) {
+            if (e->d_name[0] == '.') continue;
+            char p[256];
+            snprintf(p, sizeof(p), "/metadata/recovery/%s", e->d_name);
+            struct stat st;
+            long long sz = (stat(p, &st) == 0) ? (long long)st.st_size : -1;
+            logmsg("meta file %s size=%lld", e->d_name, sz);
+        }
+        closedir(d);
+    } else {
+        logmsg("opendir /metadata/recovery: %s", strerror(errno));
     }
 }
 
@@ -129,7 +207,7 @@ static bool bind_touch_id(int fd) {
         if (attempt == 0) {
             logmsg("bind id %u: %s (retrying)", touch_id, strerror(errno));
         }
-        usleep(100 * 1000);
+        usleep(20 * 1000);
     }
     logmsg("bind id %u FAILED: %s", touch_id, strerror(errno));
     return false;
@@ -214,6 +292,53 @@ static int interp(const int* table, int n, double f) {
     return (int)(table[i] + (table[i + 1] - table[i]) * frac + 0.5);
 }
 
+static bool decoder_self_test(void) {
+    /* Pure synthetic test: BE wire decode + negative-diff component geometry. */
+    int16_t raw[THP_NODES];
+    int32_t diff[THP_NODES];
+    memset(raw, 0, sizeof(raw));
+    const uint8_t wire[2] = {0xfd, 0xa8}; /* 0xfda8 == -600 as int16 BE */
+    if ((int16_t)be16(wire) != -600) {
+        logmsg("self-test: be16 decode failed");
+        return false;
+    }
+    const int r = THP_ROWS / 2;
+    const int c0 = THP_COLS / 2 - 2;
+    for (int k = 0; k < 5; k++) {
+        raw[r * THP_COLS + c0 + k] = (int16_t)be16(wire);
+    }
+    double rsum = 0, csum = 0, wsum = 0;
+    int cnt = 0, peak = 0;
+    for (int i = 0; i < THP_NODES; i++) {
+        diff[i] = (int32_t)raw[i];
+        if (diff[i] <= -100) {
+            double w = -(double)diff[i];
+            wsum += w;
+            rsum += w * (i / THP_COLS);
+            csum += w * (i % THP_COLS);
+            cnt++;
+            if (-diff[i] > peak) peak = -diff[i];
+        }
+    }
+    if (cnt != 5 || peak != 600 || wsum <= 0) {
+        logmsg("self-test: component size/peak failed cnt=%d peak=%d", cnt, peak);
+        return false;
+    }
+    double row_f = rsum / wsum, col_f = csum / wsum;
+    int x = interp(kMapX, THP_ROWS, row_f) * 100;
+    int y = interp(kMapY, THP_COLS, col_f) * 100;
+    if (x < 0 || x > EV_MAX_X || y < 0 || y > EV_MAX_Y) {
+        logmsg("self-test: coordinate out of range x=%d y=%d", x, y);
+        return false;
+    }
+    if (be16((const uint8_t*)"AB") != 0x4142) {
+        logmsg("self-test: be16 endian check failed");
+        return false;
+    }
+    logmsg("self-test OK (synthetic size=5 peak=600 x=%d y=%d)", x, y);
+    return true;
+}
+
 // Injection (Kimi-For-Coding no-device analysis): the Android HAL does
 // NOT use /dev/xiaomi-touch ts_event writes (framework input_dev is
 // NULL by design - register_xiaomi_input_dev has no callers). It writes
@@ -235,13 +360,29 @@ static int open_evdev_by_name(const char* want) {
                 snprintf(dev_path, sizeof(dev_path), "/dev/input/event%d", n);
                 int efd = open(dev_path, O_RDWR | O_NONBLOCK);
                 if (efd >= 0) {
-                    logmsg("evdev %s (%s) opened", dev_path, want);
-                    return efd;
+                    struct input_absinfo xi, yi;
+                    memset(&xi, 0, sizeof(xi));
+                    memset(&yi, 0, sizeof(yi));
+                    if (ioctl(efd, EVIOCGABS(ABS_MT_POSITION_X), &xi) == 0 &&
+                        ioctl(efd, EVIOCGABS(ABS_MT_POSITION_Y), &yi) == 0 &&
+                        xi.maximum > xi.minimum && yi.maximum > yi.minimum) {
+                        g_abs_x_min = xi.minimum;
+                        g_abs_x_max = xi.maximum;
+                        g_abs_y_min = yi.minimum;
+                        g_abs_y_max = yi.maximum;
+                        snprintf(g_evdev_path, sizeof(g_evdev_path), "%s", dev_path);
+                        logmsg("evdev %s (%s) opened X=[%d,%d] Y=[%d,%d]", dev_path, want,
+                               g_abs_x_min, g_abs_x_max, g_abs_y_min, g_abs_y_max);
+                        return efd;
+                    }
+                    logmsg("evdev %s (%s) has invalid ABS ranges", dev_path, want);
+                    close(efd);
+                } else {
+                    logmsg("open %s: %s", dev_path, strerror(errno));
                 }
-                logmsg("open %s: %s", dev_path, strerror(errno));
             }
         }
-        usleep(200 * 1000);
+        usleep(20 * 1000);
     }
     return -1;
 }
@@ -275,49 +416,28 @@ static int run_decoder(int fd) {
                param[0] | (param[1] << 8), param[2] | (param[3] << 8), param[8], param[9],
                param[10]);
     }
+    if (!decoder_self_test()) {
+        mark_failed("decoder self-test failed");
+        return 1;
+    }
     if (ioctl(fd, XIAOMI_SELECT_AREA, (void*)(uintptr_t)1) != 0) {
         logmsg("select frame area: %s", strerror(errno));
+        mark_failed("select frame area ioctl failed");
         return 1;
     }
     uint8_t* ring = mmap(NULL, FRAME_MAP_SIZE, PROT_READ, MAP_SHARED, fd, 0);
     if (ring == MAP_FAILED) {
         logmsg("mmap frame ring: %s", strerror(errno));
+        mark_failed("mmap frame ring failed");
         return 1;
     }
     int evfd = open_evdev_by_name("focaltech_ts");
     if (evfd < 0) {
         logmsg("focaltech_ts evdev not found");
+        mark_failed("focaltech_ts evdev not found or invalid ABS ranges");
         return 1;
     }
     logmsg("decoder running (mmap=%d, inject via evdev fd=%d)", FRAME_MAP_SIZE, evfd);
-
-    // Diagnostics bypassing the (currently failing) Save-log export:
-    // inspect /metadata state (62MiB partition; exports accumulate).
-    // Kernel log snapshot uses klogctl(3) below (/dev/kmsg is denied).
-    {
-        struct statvfs sv;
-        if (statvfs("/metadata", &sv) == 0) {
-            logmsg("metadata free=%llu total=%llu", (unsigned long long)sv.f_bfree * sv.f_bsize,
-                   (unsigned long long)sv.f_blocks * sv.f_bsize);
-        } else {
-            logmsg("statvfs /metadata: %s", strerror(errno));
-        }
-        DIR* d = opendir("/metadata/recovery");
-        if (d) {
-            struct dirent* e;
-            while ((e = readdir(d)) != nullptr) {
-                if (e->d_name[0] == '.') continue;
-                char p[256];
-                snprintf(p, sizeof(p), "/metadata/recovery/%s", e->d_name);
-                struct stat st;
-                long long sz = (stat(p, &st) == 0) ? (long long)st.st_size : -1;
-                logmsg("meta file %s size=%lld", e->d_name, sz);
-            }
-            closedir(d);
-        } else {
-            logmsg("opendir /metadata/recovery: %s", strerror(errno));
-        }
-    }
 
     static int32_t baseline[THP_NODES];
     static int16_t raw[THP_NODES];
@@ -371,6 +491,8 @@ static int run_decoder(int fd) {
                 logmsg("baseline captured (first frame)");
                 logmsg("hdr: proto=0x%02x sub=0x%02x len44=%d col=%d row=%d len2c=%d",
                        F[0], F[1], be16(F + 44), F[48], F[49], be16(F + 0x2c));
+                mark_ready();
+                log_metadata_diagnostics();
                 continue;
             }
             int32_t maxdiff = -1000000, mindiff = 1000000;
@@ -610,6 +732,8 @@ static int run_decoder(int fd) {
 }
 
 int main(void) {
+    unlink(READY_PATH);
+    unlink(FAILED_PATH);
     log_fp = fopen(LOG_PATH, "w");
     if (log_fp) {
         // Shell-user adb must be able to read this (tmpfs type already
@@ -626,10 +750,11 @@ int main(void) {
         fd = open(DEV_PATH, O_RDWR);
         if (fd >= 0) break;
         if (attempt == 0) logmsg("open %s: %s (retrying)", DEV_PATH, strerror(errno));
-        usleep(100 * 1000);
+        usleep(20 * 1000);
     }
     if (fd < 0) {
         logmsg("open %s FAILED: %s", DEV_PATH, strerror(errno));
+        mark_failed("open /dev/xiaomi-touch failed");
         return 1;
     }
     logmsg("opened %s", DEV_PATH);
@@ -637,11 +762,13 @@ int main(void) {
     // Bind this open to touch id 0, then replay the Android HAL boot
     // sequence (dmesg-observed).
     if (!bind_touch_id(fd)) {
+        mark_failed("bind touch id 0 failed");
         close(fd);
         return 1;
     }
-    set_mode(fd, 1011, 120);
-    set_mode(fd, 1004, 1);
+    bool modes_ok = true;
+    modes_ok = set_mode(fd, 1011, 120) && modes_ok;
+    modes_ok = set_mode(fd, 1004, 1) && modes_ok;
     // Android HAL writes its version string to /proc/tp_fw_version right
     // after mode 1004 (proc_tp_write:179). The hal-init delayed fwupg
     // work apparently requires this stash to be non-empty: without it
@@ -667,18 +794,23 @@ int main(void) {
             usleep(100 * 1000);
         }
     }
-    set_mode(fd, 1103, 1);
+    modes_ok = set_mode(fd, 1103, 1) && modes_ok;
     // Reading tp_lockdown_info synchronously runs a fwupg/lockdown
     // cycle in the driver (Android toucheventcheck does the same at
     // boot). Keep it before the remaining modes.
     dump_path("/proc/tp_lockdown_info");
     usleep(250 * 1000);
-    set_mode(fd, 1071, 1);
+    modes_ok = set_mode(fd, 1071, 1) && modes_ok;
     usleep(60 * 1000);
-    set_mode(fd, 1000, 1);
+    modes_ok = set_mode(fd, 1000, 1) && modes_ok;
     usleep(100 * 1000);
-    set_mode(fd, 1103, 1);
-    set_mode(fd, 1103, 1);
+    modes_ok = set_mode(fd, 1103, 1) && modes_ok;
+    modes_ok = set_mode(fd, 1103, 1) && modes_ok;
+    if (!modes_ok) {
+        mark_failed("touch mode replay failed");
+        close(fd);
+        return 1;
+    }
     // Keep THP raw mode ON: the IC firmware only emits THP frames
     // (kernel normal parser rejects them as type 5; no host switch to
     // legacy format exists - DeepSeek/Muse analysis). Android decodes
@@ -688,6 +820,7 @@ int main(void) {
 
     int rc = run_decoder(fd);
     logmsg("decoder exited rc=%d", rc);
+    if (rc != 0) mark_failed("decoder exited with error");
     close(fd);
     return rc;
 }
