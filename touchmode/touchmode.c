@@ -25,6 +25,7 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/statvfs.h>
+#include <sys/klog.h>
 #include <stdarg.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -210,19 +211,45 @@ static int interp(const int* table, int n, double f) {
     return (int)(table[i] + (table[i + 1] - table[i]) * frac + 0.5);
 }
 
-// 28-byte record the HAL writes to /dev/xiaomi-touch; kernel
-// report_touch_event() consumes: +4 slot, +8 state (0=up, !=0 down),
-// +12 x, +16 y (evdev units, DT max 121999/271199). Other fields are
-// ignored by the kernel (zero them).
-struct ts_event {
-    int32_t f0;
-    int32_t slot;
-    int32_t state;
-    int32_t x;
-    int32_t y;
-    int32_t f5;
-    int32_t f6;
-};
+// Injection (Kimi-For-Coding no-device analysis): the Android HAL does
+// NOT use /dev/xiaomi-touch ts_event writes (framework input_dev is
+// NULL by design - register_xiaomi_input_dev has no callers). It writes
+// 24-byte input_event records directly to the focaltech_ts evdev fd,
+// which injects via evdev_write -> input_inject_event. Mirror that.
+
+static int open_evdev_by_name(const char* want) {
+    for (int attempt = 0; attempt < 100; attempt++) {
+        for (int n = 0; n < 16; n++) {
+            char name_path[128], dev_path[64], name[64] = {0};
+            snprintf(name_path, sizeof(name_path), "/sys/class/input/event%d/device/name", n);
+            FILE* f = fopen(name_path, "r");
+            if (!f) continue;
+            char* got = fgets(name, sizeof(name), f);
+            fclose(f);
+            if (!got) continue;
+            name[strcspn(name, "\n")] = 0;
+            if (strcmp(name, want) == 0) {
+                snprintf(dev_path, sizeof(dev_path), "/dev/input/event%d", n);
+                int efd = open(dev_path, O_RDWR | O_NONBLOCK);
+                if (efd >= 0) {
+                    logmsg("evdev %s (%s) opened", dev_path, want);
+                    return efd;
+                }
+                logmsg("open %s: %s", dev_path, strerror(errno));
+            }
+        }
+        usleep(200 * 1000);
+    }
+    return -1;
+}
+
+static void emit_ev(struct input_event* evs, int* n, int type, int code, int value) {
+    memset(&evs[*n], 0, sizeof(struct input_event));
+    evs[*n].type = type;
+    evs[*n].code = code;
+    evs[*n].value = value;
+    (*n)++;
+}
 
 struct slot_state {
     bool active;
@@ -254,15 +281,16 @@ static int run_decoder(int fd) {
         logmsg("mmap frame ring: %s", strerror(errno));
         return 1;
     }
-    logmsg("decoder running (mmap=%d, inject via ts_event writes)", FRAME_MAP_SIZE);
+    int evfd = open_evdev_by_name("focaltech_ts");
+    if (evfd < 0) {
+        logmsg("focaltech_ts evdev not found");
+        return 1;
+    }
+    logmsg("decoder running (mmap=%d, inject via evdev fd=%d)", FRAME_MAP_SIZE, evfd);
 
     // Diagnostics bypassing the (currently failing) Save-log export:
-    // snapshot the kernel log via /dev/kmsg and inspect /metadata state
-    // (suspected full from accumulated exports).
-    int kmsg_fd = open("/dev/kmsg", O_RDONLY | O_NONBLOCK);
-    FILE* kmsg_log = fopen("/tmp/kmsg.log", "w");
-    if (kmsg_log) fchmod(fileno(kmsg_log), 0644);
-    if (kmsg_fd < 0) logmsg("open /dev/kmsg: %s", strerror(errno));
+    // inspect /metadata state (62MiB partition; exports accumulate).
+    // Kernel log snapshot uses klogctl(3) below (/dev/kmsg is denied).
     {
         struct statvfs sv;
         if (statvfs("/metadata", &sv) == 0) {
@@ -294,26 +322,23 @@ static int run_decoder(int fd) {
     bool have_baseline = false;
     struct slot_state slots[10] = {{.tracking_id = -1}};
     for (int i = 0; i < 10; i++) slots[i].tracking_id = -1;
+    int next_tracking_id = 100;
     unsigned long frame_count = 0;
 
     struct pollfd pfd = {.fd = fd, .events = POLLPRI};
     for (;;) {
-        // Drain kernel log snapshot (diagnostics; see /tmp/kmsg.log).
-        if (kmsg_fd >= 0 && kmsg_log) {
-            char kbuf[8192];
-            ssize_t kr;
-            bool rotated = false;
-            while ((kr = read(kmsg_fd, kbuf, sizeof(kbuf))) > 0) {
-                fwrite(kbuf, 1, kr, kmsg_log);
-                if (ftell(kmsg_log) > 4 * 1024 * 1024) {
-                    fclose(kmsg_log);
-                    kmsg_log = fopen("/tmp/kmsg.log", "w");
-                    if (kmsg_log) fchmod(fileno(kmsg_log), 0644);
-                    rotated = true;
-                    break;
+        // Periodic kernel-log snapshot via klogctl (see /tmp/kmsg.log).
+        if ((frame_count % 1200) == 1199) {
+            static char kbuf[1 << 20];
+            int kr = klogctl(3, kbuf, sizeof(kbuf) - 1);
+            if (kr > 0) {
+                FILE* kf = fopen("/tmp/kmsg.log", "w");
+                if (kf) {
+                    fchmod(fileno(kf), 0644);
+                    fwrite(kbuf, 1, kr, kf);
+                    fclose(kf);
                 }
             }
-            if (!rotated) fflush(kmsg_log);
         }
         int pr = poll(&pfd, 1, -1);
         if (pr < 0 && errno == EINTR) continue;
@@ -329,7 +354,13 @@ static int run_decoder(int fd) {
             // Soft header sanity: body length must cover the mutual array.
             uint16_t body_len = be16(F + 0x2c);
             if (body_len < 0x40 + 2 * THP_NODES) continue;
-            for (int i = 0; i < THP_NODES; i++) raw[i] = (int16_t)be16(F + 0x40 + 2 * i);
+            // Mutual array is native little-endian (HAL/alg memcpy with
+            // no byte swap; BE reading turned +-1 LSB noise into ~256
+            // spikes and real touches into large negative diffs).
+            for (int i = 0; i < THP_NODES; i++) {
+                uint16_t v = (uint16_t)F[0x40 + 2 * i] | ((uint16_t)F[0x40 + 2 * i + 1] << 8);
+                raw[i] = (int16_t)v;
+            }
             if (!have_baseline) {
                 // Average the first 30 frames: a single first frame can
                 // be captured mid-disturbance (fwupg/lockdown cycle).
@@ -342,10 +373,36 @@ static int run_decoder(int fd) {
                     logmsg("baseline captured (avg30)");
                     logmsg("hdr: proto=0x%02x sub=0x%02x len44=%d col=%d row=%d len2c=%d",
                            F[0], F[1], be16(F + 44), F[48], F[49], be16(F + 0x2c));
+                    // Synthetic tap self-test (top-center header area,
+                    // no menu items): verifies evdev injection works.
+                    {
+                        struct input_event sev[16];
+                        int sn = 0;
+                        emit_ev(sev, &sn, EV_ABS, ABS_MT_SLOT, 0);
+                        emit_ev(sev, &sn, EV_ABS, ABS_MT_TOOL_TYPE, 0);
+                        emit_ev(sev, &sn, EV_KEY, BTN_TOUCH, 1);
+                        emit_ev(sev, &sn, EV_KEY, BTN_TOOL_FINGER, 1);
+                        emit_ev(sev, &sn, EV_ABS, ABS_MT_TRACKING_ID, 100);
+                        emit_ev(sev, &sn, EV_ABS, ABS_MT_PRESSURE, 1);
+                        emit_ev(sev, &sn, EV_ABS, ABS_MT_POSITION_X, 61000);
+                        emit_ev(sev, &sn, EV_ABS, ABS_MT_POSITION_Y, 3000);
+                        emit_ev(sev, &sn, EV_SYN, SYN_REPORT, 0);
+                        ssize_t w = write(evfd, sev, sn * sizeof(struct input_event));
+                        logmsg("synthetic down write=%zd (%s)", w, strerror(errno));
+                        usleep(120 * 1000);
+                        sn = 0;
+                        emit_ev(sev, &sn, EV_ABS, ABS_MT_SLOT, 0);
+                        emit_ev(sev, &sn, EV_ABS, ABS_MT_TRACKING_ID, -1);
+                        emit_ev(sev, &sn, EV_KEY, BTN_TOUCH, 0);
+                        emit_ev(sev, &sn, EV_KEY, BTN_TOOL_FINGER, 0);
+                        emit_ev(sev, &sn, EV_SYN, SYN_REPORT, 0);
+                        w = write(evfd, sev, sn * sizeof(struct input_event));
+                        logmsg("synthetic up write=%zd (%s)", w, strerror(errno));
+                    }
                 }
                 continue;
             }
-            int32_t maxdiff = 0;
+            int32_t maxdiff = 0, mindiff = 0;
             int argmax = -1;
             for (int i = 0; i < THP_NODES; i++) {
                 diff[i] = (int32_t)raw[i] - baseline[i];
@@ -353,11 +410,23 @@ static int run_decoder(int fd) {
                     maxdiff = diff[i];
                     argmax = i;
                 }
-                // Slow drift tracking on ALL nodes: a permanently offset
-                // (noisy/dead) node otherwise freezes as a phantom touch
-                // forever. >>6 absorbs offsets in ~1-2s while short
-                // recovery taps (<<1s contact) still register cleanly.
-                baseline[i] += ((int32_t)raw[i] - baseline[i]) >> 6;
+                if (diff[i] < mindiff) mindiff = diff[i];
+                // Drift tracking only on quiet nodes; freeze active
+                // nodes so a held finger is not absorbed (stock alg
+                // behaves the same). Persistent offset nodes still
+                // converge because their diff falls below the freeze
+                // threshold only after... guard: if |diff| < 60 update.
+                if (diff[i] > -60 && diff[i] < 60) {
+                    baseline[i] += ((int32_t)raw[i] - baseline[i]) >> 6;
+                }
+            }
+            // Self-channel witness (55 LE s16 at F+0x54c, TX38+RX17).
+            int32_t self_max = 0;
+            for (int i = 0; i < 55; i++) {
+                int16_t sv = (int16_t)((uint16_t)F[0x54c + 2 * i] |
+                                       ((uint16_t)F[0x54c + 2 * i + 1] << 8));
+                int32_t ad = sv < 0 ? -(int32_t)sv : sv;
+                if (ad > self_max) self_max = ad;
             }
             // Connected components over diff>150 seeded by diff>220 peaks.
             struct touchpoint pts[10];
@@ -412,11 +481,35 @@ static int run_decoder(int fd) {
                 }
                 prev_npts = npts;
             }
-            // Match points to slots (nearest neighbour), build ts_event
-            // records for kernel report_touch_event().
-            struct ts_event recs[20];
-            int nrec = 0;
+            // Persistence filter: accept a point immediately only when
+            // its peak is strong (>=400); weaker peaks must overlap the
+            // previous frame's detection (rejects 1-frame noise spikes).
+            {
+                static struct touchpoint prev_pts[10];
+                static int prev_npts;
+                struct touchpoint kept[10];
+                int nkept = 0;
+                for (int p = 0; p < npts; p++) {
+                    bool persistent = false;
+                    for (int q = 0; q < prev_npts; q++) {
+                        long dx = pts[p].x - prev_pts[q].x, dy = pts[p].y - prev_pts[q].y;
+                        if (dx * dx + dy * dy < 300L * 100 * 300 * 100) persistent = true;
+                    }
+                    if (persistent || maxdiff >= 400) kept[nkept++] = pts[p];
+                }
+                memcpy(pts, kept, nkept * sizeof(struct touchpoint));
+                memcpy(prev_pts, pts, nkept * sizeof(struct touchpoint));
+                prev_npts = nkept;
+                npts = nkept;
+            }
+            // Match points to slots (nearest neighbour), emit HAL-style
+            // Protocol-B events to focaltech_ts evdev.
+            struct input_event evs[128];
+            int nev = 0;
             bool used[10] = {false};
+            uint32_t bitmap_before = 0;
+            for (int i = 0; i < 10; i++)
+                if (slots[i].active) bitmap_before |= (1u << i);
             for (int p = 0; p < npts; p++) {
                 int best = -1;
                 long bestd = 1L << 60;
@@ -441,46 +534,69 @@ static int run_decoder(int fd) {
                         }
                     if (slot < 0) continue;
                 }
-                recs[nrec].f0 = 0;
-                recs[nrec].slot = slot;
-                recs[nrec].state = 1;
-                recs[nrec].x = pts[p].x;
-                recs[nrec].y = pts[p].y;
-                recs[nrec].f5 = 0;
-                recs[nrec].f6 = 0;
-                nrec++;
+                bool was_active = slots[slot].active;
+                emit_ev(evs, &nev, EV_ABS, ABS_MT_SLOT, slot);
+                if (!was_active && bitmap_before == 0) {
+                    emit_ev(evs, &nev, EV_ABS, ABS_MT_TOOL_TYPE, 0);
+                    emit_ev(evs, &nev, EV_KEY, BTN_TOUCH, 1);
+                    emit_ev(evs, &nev, EV_KEY, BTN_TOOL_FINGER, 1);
+                }
+                if (!was_active) {
+                    slots[slot].tracking_id = next_tracking_id++;
+                    if (next_tracking_id < 0) next_tracking_id = 100;
+                    emit_ev(evs, &nev, EV_ABS, ABS_MT_TRACKING_ID, slots[slot].tracking_id);
+                }
+                emit_ev(evs, &nev, EV_ABS, ABS_MT_PRESSURE, 1);
+                emit_ev(evs, &nev, EV_ABS, ABS_MT_POSITION_X, pts[p].x);
+                emit_ev(evs, &nev, EV_ABS, ABS_MT_POSITION_Y, pts[p].y);
                 slots[slot].active = true;
                 slots[slot].x = pts[p].x;
                 slots[slot].y = pts[p].y;
                 used[slot] = true;
             }
+            uint32_t bitmap_after = bitmap_before;
             for (int i = 0; i < 10; i++) {
                 if (slots[i].active && !used[i]) {
-                    recs[nrec].f0 = 0;
-                    recs[nrec].slot = i;
-                    recs[nrec].state = 0;
-                    recs[nrec].x = 0;
-                    recs[nrec].y = 0;
-                    recs[nrec].f5 = 0;
-                    recs[nrec].f6 = 0;
-                    nrec++;
+                    emit_ev(evs, &nev, EV_ABS, ABS_MT_SLOT, i);
+                    emit_ev(evs, &nev, EV_ABS, ABS_MT_TRACKING_ID, -1);
                     slots[i].active = false;
+                    slots[i].tracking_id = -1;
+                    bitmap_after &= ~(1u << i);
+                } else if (slots[i].active) {
+                    bitmap_after |= (1u << i);
                 }
             }
-            if (nrec > 0) {
-                ssize_t w = write(fd, recs, nrec * sizeof(struct ts_event));
-                if (w < 0) {
+            if (bitmap_before != 0 && bitmap_after == 0) {
+                emit_ev(evs, &nev, EV_KEY, BTN_TOUCH, 0);
+                emit_ev(evs, &nev, EV_KEY, BTN_TOOL_FINGER, 0);
+            }
+            if (nev > 0) {
+                emit_ev(evs, &nev, EV_SYN, SYN_REPORT, 0);
+                ssize_t w = write(evfd, evs, nev * sizeof(struct input_event));
+                if (w < 0 || w != (ssize_t)(nev * sizeof(struct input_event))) {
                     static bool write_logged;
                     if (!write_logged) {
-                        logmsg("ts_event write: %s", strerror(errno));
+                        logmsg("evdev write: %zd (%s)", w, strerror(errno));
                         write_logged = true;
                     }
                 }
             }
-            if ((++frame_count % 120) == 0) {
-                logmsg("frame %lu maxdiff=%d @(r%d c%d) pts=%d", frame_count, (int)maxdiff,
-                       argmax >= 0 ? argmax / THP_COLS : -1,
-                       argmax >= 0 ? argmax % THP_COLS : -1, npts);
+            {
+                // Cheap header-consistency counters (kernel already
+                // validated before notify; expect ~always ok).
+                static unsigned long hdr_ok, hdr_bad;
+                if (be16(F + 0x0e) == (uint16_t)~be16(F + 0x06) &&
+                    be16(F + 0x2e) != 0 && be16(F + 0x2e) != 0xffff) {
+                    hdr_ok++;
+                } else {
+                    hdr_bad++;
+                }
+                if ((++frame_count % 120) == 0) {
+                    logmsg("frame %lu max=%d min=%d self=%d @(r%d c%d) pts=%d hdr ok=%lu bad=%lu",
+                           frame_count, (int)maxdiff, (int)mindiff, (int)self_max,
+                           argmax >= 0 ? argmax / THP_COLS : -1,
+                           argmax >= 0 ? argmax % THP_COLS : -1, npts, hdr_ok, hdr_bad);
+                }
             }
         }
     }
