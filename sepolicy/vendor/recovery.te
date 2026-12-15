@@ -12,9 +12,13 @@ recovery_only(`
     allow recovery tmpfs:file relabelto;
 ')
 
-# Recovery shell-user adb may read the /tmp log mirrors above (agents
-# collecting diagnostics over the always-on recovery ADB).
-allow shell tmpfs:file r_file_perms;
+# Recovery shell-user adb may read the /tmp log mirrors above and write
+# diagnostics/scripts into recovery's tmpfs (agents collecting diagnostics
+# over the always-on recovery ADB). Recovery-only; Android policy unchanged.
+recovery_only(`
+    allow shell tmpfs:file { r_file_perms create_file_perms };
+    allow shell tmpfs:dir { search open read getattr write add_name remove_name reparent rename };
+')
 
 # touchmode helper (runs in the recovery domain, like vendor.pd_mapper)
 # replays the touch HAL boot-mode ioctl sequence on /dev/xiaomi-touch so
