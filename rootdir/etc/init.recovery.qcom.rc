@@ -70,6 +70,10 @@ on boot
     start touch_init
     wait /dev/block/platform/soc/${ro.boot.bootdevice} 10
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+    # Start the Qualcomm AIDL boot-control HAL explicitly: recovery init.rc
+    # only starts class hal/default, while this service is class early_hal.
+    # Needed for slot switching (and other boot_control operations).
+    start vendor.boot-qti
     write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
 
     # Mount active modem slot on /firmware (in ueventd's firmware_directories)
