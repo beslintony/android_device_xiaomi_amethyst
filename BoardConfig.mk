@@ -138,6 +138,29 @@ BOARD_VENDOR_RAMDISK_KERNEL_MODULES += \
 BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD += \
     $(foreach m,$(ADSP_RECOVERY_MODULES),$(DLKM_MODULES_PATH)/$(m))
 
+# Touch drivers for recovery. Upstream omitted these, so recovery was
+# keys-only (volume/power) on amethyst. Both panel-vendor drivers are
+# staged; only the matching DT compatible binds. xiaomi_touch is a
+# dependency of both (dep resolution via modules.dep at loader time).
+# NOTE: goodix_core.ko deliberately excluded. Both Goodix and FocalTech
+# SPI drivers match the single "xiaomi,touch-spi" DT node; with parallel
+# module loading the Goodix driver sometimes claims it, registers a
+# platform device, returns success without an input device, and blocks
+# the real FocalTech touch (observed on device; Kimi-verified via .ko
+# strings). This device's panel is FocalTech (Tianma), so recovery
+# stages only focaltech_touch.
+TOUCH_RECOVERY_MODULES := \
+    xiaomi_touch.ko \
+    focaltech_touch.ko
+# Staged into the ramdisk but loaded LATE via modprobe in
+# init.recovery.qcom.rc (on boot), NOT from modules.load.recovery:
+# focaltech_touch's probe reads panel-ID GPIOs by hardcoded global
+# GPIO numbers and bails ("panel is not tianma") if the PMIC gpiochip
+# (pinctrl-spmi-gpio) has not registered yet -- first-stage parallel
+# loading races that registration. By `on boot` the gpiochips exist.
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES += \
+    $(foreach m,$(TOUCH_RECOVERY_MODULES),$(DLKM_MODULES_PATH)/$(m))
+
 # Partitions
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
 BOARD_DTBOIMG_PARTITION_SIZE := 25165824

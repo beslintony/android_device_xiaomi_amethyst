@@ -242,9 +242,10 @@ class HardwareSubFragment : BaseAmethystPreferenceFragment() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.amethyst_sub_hardware, rootKey)
         val ctx = requireContext()
-        val version = SystemProperties.get("ro.amethystos.version", "0.6.0")
-        val channel = SystemProperties.get("ro.amethystos.channel", "UNOFFICIAL")
-        findPreference<Preference>("amethyst_about_version")?.summary = "AmethystOS $version ($channel)"
+        val version = SystemProperties.get("ro.amethystos.version", "0.6.4")
+        val androidVersion = SystemProperties.get("ro.build.version.release", "17")
+        findPreference<Preference>("amethyst_about_version")?.summary =
+            "AmethystOS $version · Android $androidVersion"
         findPreference<Preference>("amethyst_about_build_date")?.summary =
             SystemProperties.get("ro.build.date", "Unknown")
 

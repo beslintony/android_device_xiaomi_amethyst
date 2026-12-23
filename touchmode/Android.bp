@@ -1,0 +1,6 @@
+cc_binary {
+    name: "touchmode",
+    srcs: ["touchmode.c"],
+    recovery_available: true,
+    static_executable: true,
+}

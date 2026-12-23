@@ -1,3 +1,5 @@
+# AmethystOS recovery UI v2 (typed AmethystUiController)
+$(call soong_config_set_bool,recovery,amethyst_ui_v2,true)
 #
 # SPDX-FileCopyrightText: The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
@@ -38,6 +40,10 @@ AB_OTA_POSTINSTALL_CONFIG += \
 PRODUCT_PACKAGES += \
     checkpoint_gc \
     otapreopt_script
+
+# AmethystOS recovery touch-mode helper: replays the touch HAL boot
+# sequence in recovery so FocalTech touch reports (see touchmode/).
+PRODUCT_PACKAGES += touchmode.recovery
 
 # API
 BOARD_SHIPPING_API_LEVEL := 34
@@ -285,6 +291,10 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.nfc.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.nfc.xml \
     frameworks/native/data/etc/android.hardware.se.omapi.uicc.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.se.omapi.uicc.xml
 
+# Default permissions for AmethystOS launcher local-file search
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/default-permissions/default-permissions_com.android.launcher3.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/default-permissions/default-permissions_com.android.launcher3.xml
+
 # Overlay
 PRODUCT_PACKAGES += \
     ApertureOverlayAmethyst \
@@ -502,6 +512,35 @@ $(call inherit-product-if-exists, packages/apps/ViPER4AndroidFX/config.mk)
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/firmware_mnt.keep:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware_mnt/.keep
 
+# Touch drivers + firmware in the recovery ramdisk. Recovery must stay
+# self-contained on every A/B slot: the touch modules were previously
+# only staged into vendor_boot, so booting recovery on slot A (whose
+# vendor_boot lacked them) failed at /dev/xiaomi-touch and fell back to
+# keys-only. Keeping the modules directly in ramdisk-recovery makes touch
+# work regardless of the slot's vendor_boot contents.
+PRODUCT_COPY_FILES += \
+    device/xiaomi/amethyst-kernel/modules/vendor_dlkm/xiaomi_touch.ko:$(TARGET_COPY_OUT_RECOVERY)/root/lib/modules/xiaomi_touch.ko \
+    device/xiaomi/amethyst-kernel/modules/vendor_dlkm/focaltech_touch.ko:$(TARGET_COPY_OUT_RECOVERY)/root/lib/modules/focaltech_touch.ko
+
+# Touch firmware in the recovery ramdisk (/vendor/firmware is a ueventd
+# firmware search path). The drivers bind during first-stage module
+# loading, before /odm is mounted, so ODM-resident firmware is
+# unavailable at probe time and touch stays dead (keys-only recovery).
+PRODUCT_COPY_FILES += \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/focaltech_ts_fw_tianma_00.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/focaltech_ts_fw_tianma_00.bin \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/focaltech_ts_fw_tianma_01.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/focaltech_ts_fw_tianma_01.bin \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/goodix_firmware_csot.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/goodix_firmware_csot.bin \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/goodix_sec_firmware_csot.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/goodix_sec_firmware_csot.bin \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/goodix_cfg_group_csot.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/goodix_cfg_group_csot.bin \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/goodix_cfg_group_csot_SelfDis.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/goodix_cfg_group_csot_SelfDis.bin \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/goodix_sec_cfg_group_csot.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/goodix_sec_cfg_group_csot.bin \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_goodix_thp_config_00.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_goodix_thp_config_00.ini \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_goodix_thp_config_00_vendor.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_goodix_thp_config_00_vendor.ini \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_goodix_thp_config_01.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_goodix_thp_config_01.ini \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_goodix_thp_config_01_vendor.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_goodix_thp_config_01_vendor.ini \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_fts_thp_config_00.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_fts_thp_config_00.ini \
+    vendor/xiaomi/amethyst/proprietary/odm/firmware/o16u_fts_thp_config_01.ini:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/o16u_fts_thp_config_01.ini
+
 # Built-in MindTheGapps (cinnamonbun / Android 17) + Google core Material You apps
 $(call inherit-product-if-exists, vendor/gapps/arm64/arm64-vendor.mk)
 $(call inherit-product-if-exists, vendor/amethyst-google-apps/amethyst-google-apps.mk)
@@ -511,7 +550,7 @@ PRODUCT_DEXPREOPT_SPEED_APPS += \
     Aperture \
     Settings \
     SystemUI \
-    TrebuchetQuickStep
+    Launcher3QuickStep
 
 # AmethystOS Settings extension, wallpapers, branding overlays & native UVC webcam
 PRODUCT_PACKAGES += \
