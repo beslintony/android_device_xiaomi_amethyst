@@ -1,0 +1,2 @@
+# AmethystOS: recovery-only boot-control HAL binary in the recovery ramdisk
+/system/bin/hw/android\.hardware\.boot-service\.qti\.recovery u:object_r:hal_bootctl_recovery_exec:s0
