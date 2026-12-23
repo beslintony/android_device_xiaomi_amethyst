@@ -72,6 +72,13 @@
           vibrator is capable of subtle vibrations -->
      <bool name="config_vibrateOnIconAnimation">true</bool>
 
+    <!-- AmethystOS / iPhone-style lock screen shortcuts: torch left, camera right -->
+    <bool name="custom_lockscreen_shortcuts_enabled" translatable="false">true</bool>
+    <string-array name="config_keyguardQuickAffordanceDefaults" translatable="false">
+        <item>bottom_start:flashlight</item>
+        <item>bottom_end:camera</item>
+    </string-array>
+
     <!-- Calm Amethyst default Quick Settings tiles (uses native flashlight for rock-solid HAL state) -->
     <string name="quick_settings_tiles_default" translatable="false">
         internet,bt,flashlight,custom(org.amethystos.parts/.PerfProfileTileService),custom(org.amethystos.parts/.ReadingModeTileService),custom(org.amethystos.parts/.DeskModeTileService),dnd,rotation,screenrecord,airplane,battery,dark

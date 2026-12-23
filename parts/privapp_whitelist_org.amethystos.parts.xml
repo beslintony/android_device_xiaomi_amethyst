@@ -9,5 +9,8 @@
         <permission name="android.permission.MANAGE_ACTIVITY_TASKS" />
         <permission name="android.permission.MANAGE_USB" />
         <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <permission name="android.permission.MANAGE_APP_OPS_MODES" />
+        <permission name="android.permission.UPDATE_APP_OPS_STATS" />
+        <permission name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
     </privapp-permissions>
 </permissions>

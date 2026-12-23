@@ -291,6 +291,10 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.nfc.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.nfc.xml \
     frameworks/native/data/etc/android.hardware.se.omapi.uicc.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.se.omapi.uicc.xml
 
+# Default permissions for AmethystOS launcher local-file search
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/default-permissions/default-permissions_com.android.launcher3.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/default-permissions/default-permissions_com.android.launcher3.xml
+
 # Overlay
 PRODUCT_PACKAGES += \
     ApertureOverlayAmethyst \
@@ -546,7 +550,7 @@ PRODUCT_DEXPREOPT_SPEED_APPS += \
     Aperture \
     Settings \
     SystemUI \
-    TrebuchetQuickStep
+    Launcher3QuickStep
 
 # AmethystOS Settings extension, wallpapers, branding overlays & native UVC webcam
 PRODUCT_PACKAGES += \
