@@ -40,14 +40,6 @@ recovery_only(`
     allow recovery sysfs:dir { search open read getattr };
 ')
 
-# Recovery's Qualcomm AIDL boot-control HAL (android.hardware.boot-service.qti.recovery)
-# is executed from /system/bin in the recovery ramdisk. Run it in the recovery
-# domain (seclabel u:r:recovery) instead of labeling a /system path with the
-# vendor hal_bootctl_default_exec type, which violates Treble partition labels.
-recovery_only(`
-    hal_server_domain(recovery, hal_bootctl)
-')
-
 # Recovery's BatteryMonitor, health HAL, and pd-mapper read the real fuel gauge,
 # USB charging state, and modem firmware JSONs rather than the 100% fallback.
 recovery_only(`

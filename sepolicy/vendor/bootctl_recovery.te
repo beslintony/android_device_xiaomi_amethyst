@@ -1,0 +1,26 @@
+# Recovery-only Qualcomm AIDL boot-control HAL
+# (android.hardware.boot-service.qti.recovery).
+#
+# The recovery variant is installed at /system/bin/hw in the recovery ramdisk,
+# so it needs a system-file exec type and coredomain attribute to satisfy the
+# platform partition labels. Keeping it in its own domain avoids labeling a
+# /system path as a vendor exec type or giving the recovery domain HAL-server
+# neverallow conflicts (network caps, execute_no_trans).
+type hal_bootctl_recovery, domain, coredomain;
+type hal_bootctl_recovery_exec, exec_type, system_file_type, file_type;
+
+# Reuse the boot-control HAL service/binder rules, including permission to
+# register android.hardware.boot.IBootControl/default with servicemanager.
+hal_server_domain(hal_bootctl_recovery, hal_bootctl)
+
+init_daemon_domain(hal_bootctl_recovery)
+
+# Same hardware access as the stock hal_bootctl_default domain.
+allow hal_bootctl_recovery proc_cmdline:file r_file_perms;
+allow hal_bootctl_recovery sysfs_dt_firmware_android:dir search;
+allow hal_bootctl_recovery sysfs_dt_firmware_android:file r_file_perms;
+read_fstab(hal_bootctl_recovery)
+allow hal_bootctl_recovery block_device:dir search;
+allow hal_bootctl_recovery misc_block_device:blk_file rw_file_perms;
+allow hal_bootctl_recovery kmsg_device:chr_file open;
+allow hal_bootctl_recovery kmsg_device:chr_file write;
